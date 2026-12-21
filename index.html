@@ -320,31 +320,14 @@
     </div>
   </div>
 
-  <!-- Modal PIN de seguridad -->
-  <div class="modal-backdrop" id="modalPin">
-    <div class="modal" style="max-width:300px; text-align:center;">
-      <h2>PIN de edición</h2>
-      <div class="field">
-        <input type="password" id="inputPin" inputmode="numeric" maxlength="4" placeholder="****" style="text-align:center; font-size:1.4rem; letter-spacing:8px;" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-cancel" id="btnPinCancelar">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btnPinOk">Entrar</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
     const API_URL = '/api/precios';
-    const PIN_ADMIN = '1234';
     const CACHE_KEY = 'precios_tienda_cache_v3';
 
     let productos = [];
     let categoriaActual = 'Todos';
-    let pinDesbloqueado = false;
-    let accionPendiente = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -465,7 +448,7 @@
         }
 
         return `
-          <article class="card" onclick="solicitarEdicion(${p.id})">
+          <article class="card" onclick="abrirEdicion(${p.id})">
             <div class="card-top">
               <div>
                 <div class="prod-name">${p.nombre}</div>
@@ -479,14 +462,6 @@
       }).join('');
     }
 
-    function pedirPin(callback) {
-      if (pinDesbloqueado) return callback();
-      accionPendiente = callback;
-      $('inputPin').value = '';
-      $('modalPin').classList.add('open');
-      setTimeout(() => $('inputPin').focus(), 100);
-    }
-
     function abrirModalNuevo() {
       $('modalTitulo').textContent = 'Nuevo Producto';
       $('formProducto').reset();
@@ -495,21 +470,19 @@
       $('modalProducto').classList.add('open');
     }
 
-    function solicitarEdicion(id) {
-      pedirPin(() => {
-        const p = productos.find(x => x.id === id);
-        if (!p) return;
-        $('modalTitulo').textContent = 'Editar Producto';
-        $('prodId').value = p.id;
-        $('prodNombre').value = p.nombre;
-        $('prodCategoria').value = p.categoria;
-        $('prodPrecioUnidad').value = Number(p.precio_unidad).toFixed(2);
-        $('prodPrecioMayor').value = p.precio_mayor ? Number(p.precio_mayor).toFixed(2) : '';
-        $('prodDetalleMayor').value = p.detalle_mayor || '';
-        $('prodCantidadMayor').value = p.cantidad_mayor || '';
-        $('btnEliminar').style.display = 'block';
-        $('modalProducto').classList.add('open');
-      });
+    function abrirEdicion(id) {
+      const p = productos.find(x => x.id === id);
+      if (!p) return;
+      $('modalTitulo').textContent = 'Editar Producto';
+      $('prodId').value = p.id;
+      $('prodNombre').value = p.nombre;
+      $('prodCategoria').value = p.categoria;
+      $('prodPrecioUnidad').value = Number(p.precio_unidad).toFixed(2);
+      $('prodPrecioMayor').value = p.precio_mayor ? Number(p.precio_mayor).toFixed(2) : '';
+      $('prodDetalleMayor').value = p.detalle_mayor || '';
+      $('prodCantidadMayor').value = p.cantidad_mayor || '';
+      $('btnEliminar').style.display = 'block';
+      $('modalProducto').classList.add('open');
     }
 
     $('buscador').addEventListener('input', renderizar);
@@ -521,20 +494,8 @@
       renderizar();
     });
 
-    $('btnNuevo').addEventListener('click', () => pedirPin(abrirModalNuevo));
+    $('btnNuevo').addEventListener('click', abrirModalNuevo);
     $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
-    $('btnPinCancelar').addEventListener('click', () => $('modalPin').classList.remove('open'));
-
-    $('btnPinOk').addEventListener('click', () => {
-      if ($('inputPin').value === PIN_ADMIN) {
-        pinDesbloqueado = true;
-        $('modalPin').classList.remove('open');
-        if (accionPendiente) accionPendiente();
-      } else {
-        mostrarToast('PIN incorrecto');
-        $('inputPin').value = '';
-      }
-    });
 
     $('formProducto').addEventListener('submit', async (e) => {
       e.preventDefault();

@@ -425,6 +425,453 @@
   </style>
 </head>
 <body>
-  <h1>HOLA MUNDO</h1>
+
+  <header>
+    <div class="header-top">
+      <h1>Lista de Precios</h1>
+    </div>
+    <input
+      type="search"
+      id="buscador"
+      class="search-box"
+      placeholder="Buscar producto (ej. Pilsen, Leche, Guaraná, Cable)..."
+      autocomplete="off"
+    />
+  </header>
+
+  <div class="filtros-wrap">
+    <div id="categorias-container" class="filtros-categorias"></div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="contador">Cargando...</span>
+    <span id="actualizado"></span>
+  </div>
+
+  <main id="lista-productos">
+    <div class="estado">Cargando productos...</div>
+  </main>
+
+  <button type="button" class="fab-nuevo" id="btnNuevo" aria-label="Agregar nuevo producto">
+    + Nuevo producto
+  </button>
+
+  <div class="modal-backdrop" id="modalProducto">
+    <div class="modal">
+      <h2 id="modalTitulo">Nuevo Producto</h2>
+      <form id="formProducto">
+        <input type="hidden" id="prodId" />
+        <div class="field">
+          <label for="prodNombre">Nombre del producto</label>
+          <input type="text" id="prodNombre" required placeholder="Ej. Cerveza Pilsen 630ml" />
+        </div>
+        <div class="field">
+          <label for="prodCategoria">Categoría</label>
+          <select id="prodCategoria" required></select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodPrecioUnidad">Precio unidad (S/)</label>
+            <input type="number" id="prodPrecioUnidad" step="0.10" min="0.10" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="prodPrecioMayor">Precio mayor (S/)</label>
+            <input type="number" id="prodPrecioMayor" step="0.10" min="0.10" placeholder="Opcional" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodDetalleMayor">Detalle mayor</label>
+            <input type="text" id="prodDetalleMayor" placeholder="Ej. Caja x12" />
+          </div>
+          <div class="field">
+            <label for="prodCantidadMayor">Unidades x mayor</label>
+            <input type="number" id="prodCantidadMayor" min="2" step="1" placeholder="Ej. 12" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="btnEliminar" style="display:none; flex:0.6;">Borrar</button>
+          <button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = '/api/precios';
+    const CACHE_KEY = 'bodega_precios_cache_v3';
+
+    let productosAgrupados = [];
+    let categoriaActiva = 'Todos';
+
+    const $ = (id) => document.getElementById(id);
+
+    function mostrarToast(msg) {
+      const t = $('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function normalizar(texto) {
+      return (texto || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/["'“”]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
+    function agruparProductos(filas) {
+      const mapa = new Map();
+
+      filas.forEach((item) => {
+        const id = item.producto_id;
+        if (!mapa.has(id)) {
+          mapa.set(id, {
+            producto_id: id,
+            producto: item.producto,
+            marca: item.marca,
+            categoria: item.categoria || 'Otros',
+            nota: item.nota,
+            actualizado_en: item.actualizado_en,
+            presentaciones: []
+          });
+        }
+
+        const prod = mapa.get(id);
+        if (item.nota && !prod.nota) prod.nota = item.nota;
+        if (item.actualizado_en && (!prod.actualizado_en || item.actualizado_en > prod.actualizado_en)) {
+          prod.actualizado_en = item.actualizado_en;
+        }
+
+        prod.presentaciones.push({
+          unidad_medida: item.unidad_medida,
+          cantidad_equivalente: Number(item.cantidad_equivalente) || 1,
+          precio: Number(item.precio) || 0,
+          precio_por_unidad: Number(item.precio_por_unidad) || 0,
+          nota: item.nota
+        });
+      });
+
+      const resultado = Array.from(mapa.values());
+
+      resultado.forEach((p) => {
+        p.presentaciones.sort((a, b) => a.cantidad_equivalente - b.cantidad_equivalente);
+      });
+
+      resultado.sort((a, b) => a.producto.localeCompare(b.producto, 'es'));
+      return resultado;
+    }
+
+    function actualizarFecha(filas) {
+      const el = $('actualizado');
+      if (!el || !filas.length) {
+        if (el) el.textContent = '';
+        return;
+      }
+
+      const fechas = filas
+        .map((f) => f.actualizado_en)
+        .filter(Boolean)
+        .sort();
+
+      if (!fechas.length) {
+        el.textContent = 'Actualizado';
+        return;
+      }
+
+      const fechaObj = new Date(fechas[fechas.length - 1]);
+      if (isNaN(fechaObj.getTime())) {
+        el.textContent = 'Actualizado';
+        return;
+      }
+
+      el.textContent = 'Act. ' + fechaObj.toLocaleDateString('es-PE', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function renderizarCategorias() {
+      const container = $('categorias-container');
+      const categoriasUnicas = [...new Set(
+        productosAgrupados
+          .map((p) => (p.categoria || '').trim())
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, 'es'));
+
+      if (categoriaActiva !== 'Todos' && !categoriasUnicas.includes(categoriaActiva)) {
+        categoriaActiva = 'Todos';
+      }
+
+      const todas = ['Todos', ...categoriasUnicas];
+
+      container.innerHTML = todas.map((cat) => {
+        const count = cat === 'Todos'
+          ? productosAgrupados.length
+          : productosAgrupados.filter((p) => p.categoria === cat).length;
+
+        return `
+          <button
+            type="button"
+            class="chip ${cat === categoriaActiva ? 'active' : ''}"
+            data-cat="${escapeHtml(cat)}"
+          >
+            ${escapeHtml(cat)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          categoriaActiva = btn.getAttribute('data-cat');
+          renderizarCategorias();
+          renderizarProductos();
+        });
+      });
+
+      const select = $('prodCategoria');
+      if (select) {
+        const valorPrevio = select.value;
+        const opciones = categoriasUnicas.length ? categoriasUnicas : ['Otros'];
+        select.innerHTML = opciones.map((cat) => `
+          <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+        `).join('');
+        if (valorPrevio && opciones.includes(valorPrevio)) {
+          select.value = valorPrevio;
+        }
+      }
+    }
+
+    function renderizarProductos() {
+      const lista = $('lista-productos');
+      const contador = $('contador');
+      const query = normalizar($('buscador').value);
+
+      const filtrados = productosAgrupados.filter((p) => {
+        const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
+        if (!coincideCat) return false;
+        if (!query) return true;
+
+        const textoBuscable = normalizar(
+          `${p.producto} ${p.marca} ${p.categoria} ${p.nota || ''}`
+        );
+        return textoBuscable.includes(query);
+      });
+
+      contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
+
+      if (!filtrados.length) {
+        lista.innerHTML = '<div class="estado">No se encontraron productos.</div>';
+        return;
+      }
+
+      lista.innerHTML = filtrados.map((p) => {
+        const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+        const extras = p.presentaciones.filter((x) => x !== unitaria);
+        const mostrarMarca = p.marca && normalizar(p.marca) !== 'sin marca';
+
+        const extrasHtml = extras.length ? `
+          <div class="presentaciones">
+            ${extras.map((ex) => {
+              const diff = unitaria.precio_por_unidad - ex.precio_por_unidad;
+              let etiqueta = '';
+
+              if (diff > 0.009) {
+                const ahorroTotal = diff * ex.cantidad_equivalente;
+                etiqueta = `<span class="badge-ahorro">Ahorras S/ ${ahorroTotal.toFixed(2)}</span>`;
+              } else if (diff < -0.009) {
+                etiqueta = `<span class="badge-alerta">Más caro c/u</span>`;
+              }
+
+              return `
+                <div class="pres-item">
+                  <span class="pres-left">${escapeHtml(ex.unidad_medida)}</span>
+                  <div class="pres-right">
+                    <span class="pres-cu">(S/ ${ex.precio_por_unidad.toFixed(2)} c/u)</span>
+                    ${etiqueta}
+                    <span class="pres-precio">S/ ${ex.precio.toFixed(2)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="card" data-id="${Number(p.producto_id)}">
+            <div class="card-main">
+              <div class="prod-info">
+                <div class="prod-nombre">${escapeHtml(p.producto)}</div>
+                <div class="badges">
+                  <span class="badge badge-cat">${escapeHtml(p.categoria)}</span>
+                  ${mostrarMarca ? `<span class="badge badge-marca">${escapeHtml(p.marca)}</span>` : ''}
+                  ${p.nota ? `<span class="badge badge-nota">${escapeHtml(p.nota)}</span>` : ''}
+                </div>
+              </div>
+              <div class="prod-precio">
+                <div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
+                <div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+              </div>
+            </div>
+            ${extrasHtml}
+          </article>
+        `;
+      }).join('');
+
+      lista.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = Number(card.getAttribute('data-id'));
+          abrirEdicion(id);
+        });
+      });
+    }
+
+    function abrirModalNuevo() {
+      $('modalTitulo').textContent = 'Nuevo Producto';
+      $('formProducto').reset();
+      $('prodId').value = '';
+      $('btnEliminar').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+
+    function abrirEdicion(id) {
+      const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
+      if (!p) return;
+      const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+      const mayor = p.presentaciones.find((x) => x !== unitaria) || null;
+
+      $('modalTitulo').textContent = 'Editar Producto';
+      $('prodId').value = p.producto_id;
+      $('prodNombre').value = p.producto;
+      $('prodCategoria').value = p.categoria;
+      $('prodPrecioUnidad').value = unitaria ? Number(unitaria.precio).toFixed(2) : '';
+      $('prodPrecioMayor').value = mayor ? Number(mayor.precio).toFixed(2) : '';
+      $('prodDetalleMayor').value = mayor ? mayor.unidad_medida : '';
+      $('prodCantidadMayor').value = mayor ? mayor.cantidad_equivalente : '';
+      $('btnEliminar').style.display = 'block';
+      $('modalProducto').classList.add('open');
+    }
+
+    function aplicarDatos(filas) {
+      productosAgrupados = agruparProductos(filas);
+      actualizarFecha(filas);
+      renderizarCategorias();
+      renderizarProductos();
+    }
+
+    async function cargarPrecios() {
+      try {
+        const cache = localStorage.getItem(CACHE_KEY);
+        if (cache) {
+          const filasCache = JSON.parse(cache);
+          if (Array.isArray(filasCache) && filasCache.length) {
+            aplicarDatos(filasCache);
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo caché:', e);
+      }
+
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Formato inesperado');
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        aplicarDatos(data);
+      } catch (err) {
+        console.error('Error cargando /api/precios:', err);
+        if (!productosAgrupados.length) {
+          $('lista-productos').innerHTML =
+            '<div class="estado">No se pudo cargar la lista de precios. Revisa tu conexión.</div>';
+          $('contador').textContent = '0 productos';
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('buscador').addEventListener('input', renderizarProductos);
+      $('btnNuevo').addEventListener('click', abrirModalNuevo);
+      $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
+
+      $('modalProducto').addEventListener('click', (e) => {
+        if (e.target === $('modalProducto')) {
+          $('modalProducto').classList.remove('open');
+        }
+      });
+
+      $('formProducto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('btnGuardar');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        const id = $('prodId').value ? Number($('prodId').value) : null;
+        const payload = {
+          id,
+          nombre: $('prodNombre').value.trim(),
+          categoria: $('prodCategoria').value,
+          precio_unidad: Number($('prodPrecioUnidad').value),
+          precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
+          detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
+          cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
+        };
+
+        try {
+          const res = await fetch(API_URL, {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          $('modalProducto').classList.remove('open');
+          mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al guardar:', err);
+          mostrarToast('Error al guardar en Neon');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Guardar';
+        }
+      });
+
+      $('btnEliminar').addEventListener('click', async () => {
+        const id = $('prodId').value;
+        if (!id || !confirm('¿Eliminar este producto?')) return;
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          $('modalProducto').classList.remove('open');
+          mostrarToast('Producto eliminado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al eliminar:', err);
+          mostrarToast('No se pudo eliminar');
+        }
+      });
+
+      cargarPrecios();
+    });
+  </script>
 </body>
 </html>

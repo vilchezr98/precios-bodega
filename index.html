@@ -33,7 +33,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 60px;
+      padding-bottom: 96px;
     }
 
     header {
@@ -50,27 +50,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .header-top h1 {
       font-size: 1.25rem;
       font-weight: 700;
-    }
-
-    .btn-nuevo {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .btn-nuevo:hover {
-      background: var(--accent-dark);
     }
 
     .search-box {
@@ -289,6 +274,38 @@
       font-size: 0.95rem;
     }
 
+    /* Botón flotante + Nuevo (FAB) */
+    .fab-nuevo {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .fab-nuevo:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+    }
+
+    .fab-nuevo:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -389,7 +406,7 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -412,7 +429,6 @@
   <header>
     <div class="header-top">
       <h1>Lista de Precios</h1>
-      <button type="button" class="btn-nuevo" id="btnNuevo">+ Nuevo</button>
     </div>
     <input
       type="search"
@@ -435,6 +451,10 @@
   <main id="lista-productos">
     <div class="estado">Cargando productos...</div>
   </main>
+
+  <button type="button" class="fab-nuevo" id="btnNuevo" aria-label="Agregar nuevo producto">
+    + Nuevo producto
+  </button>
 
   <div class="modal-backdrop" id="modalProducto">
     <div class="modal">
@@ -491,6 +511,7 @@
 
     function mostrarToast(msg) {
       const t = $('toast');
+      if (!t) return;
       t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2500);
@@ -518,7 +539,7 @@
     function agruparProductos(filas) {
       const mapa = new Map();
 
-      filas.forEach(item => {
+      filas.forEach((item) => {
         const id = item.producto_id;
         if (!mapa.has(id)) {
           mapa.set(id, {
@@ -549,7 +570,7 @@
 
       const resultado = Array.from(mapa.values());
 
-      resultado.forEach(p => {
+      resultado.forEach((p) => {
         p.presentaciones.sort((a, b) => a.cantidad_equivalente - b.cantidad_equivalente);
       });
 
@@ -559,13 +580,13 @@
 
     function actualizarFecha(filas) {
       const el = $('actualizado');
-      if (!filas.length) {
-        el.textContent = '';
+      if (!el || !filas.length) {
+        if (el) el.textContent = '';
         return;
       }
 
       const fechas = filas
-        .map(f => f.actualizado_en)
+        .map((f) => f.actualizado_en)
         .filter(Boolean)
         .sort();
 
@@ -575,7 +596,7 @@
       }
 
       const fechaObj = new Date(fechas[fechas.length - 1]);
-      if (isNaN(fechaObj)) {
+      if (isNaN(fechaObj.getTime())) {
         el.textContent = 'Actualizado';
         return;
       }
@@ -591,7 +612,7 @@
       const container = $('categorias-container');
       const categoriasUnicas = [...new Set(
         productosAgrupados
-          .map(p => (p.categoria || '').trim())
+          .map((p) => (p.categoria || '').trim())
           .filter(Boolean)
       )].sort((a, b) => a.localeCompare(b, 'es'));
 
@@ -601,10 +622,10 @@
 
       const todas = ['Todos', ...categoriasUnicas];
 
-      container.innerHTML = todas.map(cat => {
+      container.innerHTML = todas.map((cat) => {
         const count = cat === 'Todos'
           ? productosAgrupados.length
-          : productosAgrupados.filter(p => p.categoria === cat).length;
+          : productosAgrupados.filter((p) => p.categoria === cat).length;
 
         return `
           <button
@@ -617,7 +638,7 @@
         `;
       }).join('');
 
-      container.querySelectorAll('.chip').forEach(btn => {
+      container.querySelectorAll('.chip').forEach((btn) => {
         btn.addEventListener('click', () => {
           categoriaActiva = btn.getAttribute('data-cat');
           renderizarCategorias();
@@ -626,12 +647,15 @@
       });
 
       const select = $('prodCategoria');
-      const valorPrevio = select.value;
-      select.innerHTML = categoriasUnicas.map(cat => `
-        <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
-      `).join('');
-      if (valorPrevio && categoriasUnicas.includes(valorPrevio)) {
-        select.value = valorPrevio;
+      if (select) {
+        const valorPrevio = select.value;
+        const opciones = categoriasUnicas.length ? categoriasUnicas : ['Otros'];
+        select.innerHTML = opciones.map((cat) => `
+          <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+        `).join('');
+        if (valorPrevio && opciones.includes(valorPrevio)) {
+          select.value = valorPrevio;
+        }
       }
     }
 
@@ -640,7 +664,7 @@
       const contador = $('contador');
       const query = normalizar($('buscador').value);
 
-      const filtrados = productosAgrupados.filter(p => {
+      const filtrados = productosAgrupados.filter((p) => {
         const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
         if (!coincideCat) return false;
         if (!query) return true;
@@ -658,15 +682,14 @@
         return;
       }
 
-      lista.innerHTML = filtrados.map(p => {
-        const unitaria = p.presentaciones.find(x => x.cantidad_equivalente === 1) || p.presentaciones[0];
-        const extras = p.presentaciones.filter(x => x !== unitaria);
-
+      lista.innerHTML = filtrados.map((p) => {
+        const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+        const extras = p.presentaciones.filter((x) => x !== unitaria);
         const mostrarMarca = p.marca && normalizar(p.marca) !== 'sin marca';
 
         const extrasHtml = extras.length ? `
           <div class="presentaciones">
-            ${extras.map(ex => {
+            ${extras.map((ex) => {
               const diff = unitaria.precio_por_unidad - ex.precio_por_unidad;
               let etiqueta = '';
 
@@ -692,7 +715,7 @@
         ` : '';
 
         return `
-          <article class="card" onclick="abrirEdicion(${p.producto_id})">
+          <article class="card" data-id="${Number(p.producto_id)}">
             <div class="card-main">
               <div class="prod-info">
                 <div class="prod-nombre">${escapeHtml(p.producto)}</div>
@@ -711,6 +734,13 @@
           </article>
         `;
       }).join('');
+
+      lista.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = Number(card.getAttribute('data-id'));
+          abrirEdicion(id);
+        });
+      });
     }
 
     function abrirModalNuevo() {
@@ -722,10 +752,10 @@
     }
 
     function abrirEdicion(id) {
-      const p = productosAgrupados.find(x => x.producto_id === id);
+      const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
       if (!p) return;
-      const unitaria = p.presentaciones.find(x => x.cantidad_equivalente === 1) || p.presentaciones[0];
-      const mayor = p.presentaciones.find(x => x !== unitaria) || null;
+      const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+      const mayor = p.presentaciones.find((x) => x !== unitaria) || null;
 
       $('modalTitulo').textContent = 'Editar Producto';
       $('prodId').value = p.producto_id;
@@ -763,7 +793,6 @@
         const res = await fetch(API_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
         if (!Array.isArray(data)) throw new Error('Formato inesperado');
 
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
@@ -778,61 +807,71 @@
       }
     }
 
-    $('buscador').addEventListener('input', renderizarProductos);
-    $('btnNuevo').addEventListener('click', abrirModalNuevo);
-    $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
+    document.addEventListener('DOMContentLoaded', () => {
+      $('buscador').addEventListener('input', renderizarProductos);
+      $('btnNuevo').addEventListener('click', abrirModalNuevo);
+      $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
 
-    $('formProducto').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = $('btnGuardar');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
+      $('modalProducto').addEventListener('click', (e) => {
+        if (e.target === $('modalProducto')) {
+          $('modalProducto').classList.remove('open');
+        }
+      });
 
-      const id = $('prodId').value ? Number($('prodId').value) : null;
-      const payload = {
-        id,
-        nombre: $('prodNombre').value.trim(),
-        categoria: $('prodCategoria').value,
-        precio_unidad: Number($('prodPrecioUnidad').value),
-        precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
-        detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
-        cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
-      };
+      $('formProducto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('btnGuardar');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
 
-      try {
-        const res = await fetch(API_URL, {
-          method: id ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const id = $('prodId').value ? Number($('prodId').value) : null;
+        const payload = {
+          id,
+          nombre: $('prodNombre').value.trim(),
+          categoria: $('prodCategoria').value,
+          precio_unidad: Number($('prodPrecioUnidad').value),
+          precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
+          detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
+          cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
+        };
 
-        $('modalProducto').classList.remove('open');
-        mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
-        await cargarPrecios();
-      } catch (err) {
-        mostrarToast('Error al guardar en Neon');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar';
-      }
+        try {
+          const res = await fetch(API_URL, {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          $('modalProducto').classList.remove('open');
+          mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al guardar:', err);
+          mostrarToast('Error al guardar en Neon');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Guardar';
+        }
+      });
+
+      $('btnEliminar').addEventListener('click', async () => {
+        const id = $('prodId').value;
+        if (!id || !confirm('¿Eliminar este producto?')) return;
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          $('modalProducto').classList.remove('open');
+          mostrarToast('Producto eliminado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al eliminar:', err);
+          mostrarToast('No se pudo eliminar');
+        }
+      });
+
+      cargarPrecios();
     });
-
-    $('btnEliminar').addEventListener('click', async () => {
-      const id = $('prodId').value;
-      if (!id || !confirm('¿Eliminar este producto?')) return;
-      try {
-        const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        $('modalProducto').classList.remove('open');
-        mostrarToast('Producto eliminado');
-        await cargarPrecios();
-      } catch (err) {
-        mostrarToast('No se pudo eliminar');
-      }
-    });
-
-    cargarPrecios();
   </script>
 </body>
 </html>

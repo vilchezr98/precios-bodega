@@ -289,7 +289,6 @@
       font-size: 0.95rem;
     }
 
-    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -388,7 +387,6 @@
       color: var(--danger);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -438,7 +436,6 @@
     <div class="estado">Cargando productos...</div>
   </main>
 
-  <!-- Modal Producto (Crear / Editar) -->
   <div class="modal-backdrop" id="modalProducto">
     <div class="modal">
       <h2 id="modalTitulo">Nuevo Producto</h2>
@@ -485,7 +482,7 @@
 
   <script>
     const API_URL = '/api/precios';
-    const CACHE_KEY = 'bodega_precios_cache_v2';
+    const CACHE_KEY = 'bodega_precios_cache_v3';
 
     let productosAgrupados = [];
     let categoriaActiva = 'Todos';
@@ -628,7 +625,6 @@
         });
       });
 
-      // Actualizar opciones del <select> en el modal
       const select = $('prodCategoria');
       const valorPrevio = select.value;
       select.innerHTML = categoriasUnicas.map(cat => `
@@ -751,7 +747,6 @@
     }
 
     async function cargarPrecios() {
-      // 1. Mostrar caché local al instante si existe
       try {
         const cache = localStorage.getItem(CACHE_KEY);
         if (cache) {
@@ -764,7 +759,6 @@
         console.warn('Error leyendo caché:', e);
       }
 
-      // 2. Actualizar en segundo plano desde la API
       try {
         const res = await fetch(API_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

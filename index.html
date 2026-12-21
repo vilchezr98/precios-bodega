@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lista de Precios</title>
+  <meta name="theme-color" content="#1248d1" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1248d1;
+      --primary-dark: #0e3ab0;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-bg: #ecfdf5;
+      --accent-text: #047857;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* Cabecera fija */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(18, 72, 209, 0.2);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .header-top h1 { font-size: 1.2rem; font-weight: 700; }
+    .btn-nuevo {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-nuevo:hover { background: var(--accent-dark); }
+
+    /* Buscador */
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    /* Filtros por categoría */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px 6px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Barra de estado */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 16px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Lista de productos */
+    .container { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .card:active { transform: scale(0.99); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .prod-name { font-size: 1rem; font-weight: 700; line-height: 1.25; }
+    .prod-cat {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #e8efff;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .price-unit {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .card-mayor {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .badge-ahorro {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    /* Estados vacío / error */
+    .state-box {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .btn-retry {
+      margin-top: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-cancel { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      z-index: 100;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>Lista de Precios</h1>
+      <button class="btn-nuevo" id="btnNuevo">+ Nuevo</button>
+    </div>
+    <div class="search-box">
+      <input type="search" id="buscador" placeholder="Buscar producto (ej. Pilsen, Leche, Guaraná)..." />
+    </div>
+  </header>
+
+  <div class="chips" id="filtrosCategorias">
+    <button class="chip active" data-cat="Todos">Todos</button>
+    <button class="chip" data-cat="Bebidas">Bebidas</button>
+    <button class="chip" data-cat="Abarrotes">Abarrotes</button>
+    <button class="chip" data-cat="Lácteos">Lácteos</button>
+    <button class="chip" data-cat="Limpieza">Limpieza</button>
+    <button class="chip" data-cat="Otros">Otros</button>
+  </div>
+
+  <div class="status-bar">
+    <span id="contador">0 productos</span>
+    <span id="estadoSync">Conectando...</span>
+  </div>
+
+  <main class="container" id="listaProductos">
+    <div class="state-box">Cargando precios...</div>
+  </main>
+
+  <!-- Modal Producto (Crear / Editar) -->
+  <div class="modal-backdrop" id="modalProducto">
+    <div class="modal">
+      <h2 id="modalTitulo">Nuevo Producto</h2>
+      <form id="formProducto">
+        <input type="hidden" id="prodId" />
+        <div class="field">
+          <label for="prodNombre">Nombre del producto</label>
+          <input type="text" id="prodNombre" required placeholder="Ej. Cerveza Pilsen 630ml" />
+        </div>
+        <div class="field">
+          <label for="prodCategoria">Categoría</label>
+          <select id="prodCategoria" required>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Abarrotes">Abarrotes</option>
+            <option value="Lácteos">Lácteos</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodPrecioUnidad">Precio unidad (S/)</label>
+            <input type="number" id="prodPrecioUnidad" step="0.10" min="0.10" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="prodPrecioMayor">Precio mayor (S/)</label>
+            <input type="number" id="prodPrecioMayor" step="0.10" min="0.10" placeholder="Opcional" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodDetalleMayor">Detalle mayor</label>
+            <input type="text" id="prodDetalleMayor" placeholder="Ej. Caja x12" />
+          </div>
+          <div class="field">
+            <label for="prodCantidadMayor">Unidades x mayor</label>
+            <input type="number" id="prodCantidadMayor" min="2" step="1" placeholder="Ej. 12" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="btnEliminar" style="display:none; flex:0.6;">Borrar</button>
+          <button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal PIN de seguridad -->
+  <div class="modal-backdrop" id="modalPin">
+    <div class="modal" style="max-width:300px; text-align:center;">
+      <h2>PIN de edición</h2>
+      <div class="field">
+        <input type="password" id="inputPin" inputmode="numeric" maxlength="4" placeholder="****" style="text-align:center; font-size:1.4rem; letter-spacing:8px;" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-cancel" id="btnPinCancelar">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnPinOk">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = '/.netlify/functions/precios';
+    const PIN_ADMIN = '1234';
+    const CACHE_KEY = 'precios_tienda_cache_v1';
+
+    let productos = [];
+    let categoriaActual = 'Todos';
+    let pinDesbloqueado = false;
+    let accionPendiente = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function mostrarToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function formatoSoles(n) {
+      return `S/ ${Number(n || 0).toFixed(2)}`;
+    }
+
+    function cargarCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          productos = JSON.parse(raw);
+          renderizar();
+          $('estadoSync').textContent = 'Mostrando caché...';
+        }
+      } catch (e) {}
+    }
+
+    async function cargarProductos() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        productos = Array.isArray(data) ? data : (data.productos || []);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(productos));
+        $('estadoSync').textContent = 'Actualizado';
+        renderizar();
+      } catch (err) {
+        $('estadoSync').textContent = 'Sin conexión';
+        if (productos.length === 0) {
+          $('listaProductos').innerHTML = `
+            <div class="state-box">
+              <p>No se pudieron cargar los precios.</p>
+              <button class="btn-retry" onclick="cargarProductos()">Reintentar</button>
+            </div>
+          `;
+        } else {
+          mostrarToast('Usando copia guardada en el celular');
+        }
+      }
+    }
+
+    function renderizar() {
+      const texto = $('buscador').value.trim().toLowerCase();
+      const filtrados = productos.filter(p => {
+        const okCat = categoriaActual === 'Todos' || p.categoria === categoriaActual;
+        const okTxt = !texto || p.nombre.toLowerCase().includes(texto);
+        return okCat && okTxt;
+      });
+
+      $('contador').textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
+
+      if (filtrados.length === 0) {
+        $('listaProductos').innerHTML = `<div class="state-box">No se encontraron productos.</div>`;
+        return;
+      }
+
+      $('listaProductos').innerHTML = filtrados.map(p => {
+        const pUnit = Number(p.precio_unidad);
+        const pMayor = p.precio_mayor ? Number(p.precio_mayor) : null;
+        const cant = p.cantidad_mayor ? Number(p.cantidad_mayor) : null;
+        let mayorHTML = '';
+
+        if (pMayor) {
+          const unitMayor = cant ? (pMayor / cant) : null;
+          const ahorro = unitMayor ? (pUnit - unitMayor) : null;
+          mayorHTML = `
+            <div class="card-mayor">
+              <span>${p.detalle_mayor || 'Por mayor'}: <strong>${formatoSoles(pMayor)}</strong></span>
+              ${unitMayor ? `<span class="badge-ahorro">${formatoSoles(unitMayor)} c/u ${ahorro > 0 ? `(ahorra ${formatoSoles(ahorro)})` : ''}</span>` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <article class="card" onclick="solicitarEdicion(${p.id})">
+            <div class="card-top">
+              <div>
+                <div class="prod-name">${p.nombre}</div>
+                <span class="prod-cat">${p.categoria}</span>
+              </div>
+              <div class="price-unit">${formatoSoles(pUnit)}</div>
+            </div>
+            ${mayorHTML}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function pedirPin(callback) {
+      if (pinDesbloqueado) return callback();
+      accionPendiente = callback;
+      $('inputPin').value = '';
+      $('modalPin').classList.add('open');
+      setTimeout(() => $('inputPin').focus(), 100);
+    }
+
+    function abrirModalNuevo() {
+      $('modalTitulo').textContent = 'Nuevo Producto';
+      $('formProducto').reset();
+      $('prodId').value = '';
+      $('btnEliminar').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+
+    function solicitarEdicion(id) {
+      pedirPin(() => {
+        const p = productos.find(x => x.id === id);
+        if (!p) return;
+        $('modalTitulo').textContent = 'Editar Producto';
+        $('prodId').value = p.id;
+        $('prodNombre').value = p.nombre;
+        $('prodCategoria').value = p.categoria;
+        $('prodPrecioUnidad').value = Number(p.precio_unidad).toFixed(2);
+        $('prodPrecioMayor').value = p.precio_mayor ? Number(p.precio_mayor).toFixed(2) : '';
+        $('prodDetalleMayor').value = p.detalle_mayor || '';
+        $('prodCantidadMayor').value = p.cantidad_mayor || '';
+        $('btnEliminar').style.display = 'block';
+        $('modalProducto').classList.add('open');
+      });
+    }
+
+    $('buscador').addEventListener('input', renderizar);
+    $('filtrosCategorias').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('chip')) return;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      categoriaActual = e.target.dataset.cat;
+      renderizar();
+    });
+
+    $('btnNuevo').addEventListener('click', () => pedirPin(abrirModalNuevo));
+    $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
+    $('btnPinCancelar').addEventListener('click', () => $('modalPin').classList.remove('open'));
+
+    $('btnPinOk').addEventListener('click', () => {
+      if ($('inputPin').value === PIN_ADMIN) {
+        pinDesbloqueado = true;
+        $('modalPin').classList.remove('open');
+        if (accionPendiente) accionPendiente();
+      } else {
+        mostrarToast('PIN incorrecto');
+        $('inputPin').value = '';
+      }
+    });
+
+    $('formProducto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      const id = $('prodId').value;
+      const payload = {
+        id: id ? Number(id) : undefined,
+        nombre: $('prodNombre').value.trim(),
+        categoria: $('prodCategoria').value,
+        precio_unidad: Number($('prodPrecioUnidad').value),
+        precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
+        detalle_mayor: $('prodDetalleMayor').value.trim() || null,
+        cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Error al guardar');
+        $('modalProducto').classList.remove('open');
+        mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
+        await cargarProductos();
+      } catch (err) {
+        mostrarToast('Error al guardar en el servidor');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar';
+      }
+    });
+
+    $('btnEliminar').addEventListener('click', async () => {
+      const id = $('prodId').value;
+      if (!id || !confirm('¿Eliminar este producto?')) return;
+      try {
+        const res = await fetch(`${API_URL}?id=${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Error al borrar');
+        $('modalProducto').classList.remove('open');
+        mostrarToast('Producto eliminado');
+        await cargarProductos();
+      } catch (err) {
+        mostrarToast('No se pudo eliminar');
+      }
+    });
+
+    cargarCache();
+    cargarProductos();
+  </script>
+</body>
+</html>

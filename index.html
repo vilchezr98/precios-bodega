@@ -337,9 +337,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const API_URL = '/api/precios';
+    const NEON_API_URL = 'https://ep-frosty-wind-bdcxn53m.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1';
     const PIN_ADMIN = '1234';
-    const CACHE_KEY = 'precios_tienda_cache_v1';
+    const CACHE_KEY = 'precios_tienda_cache_v2';
 
     let productos = [];
     let categoriaActual = 'Todos';
@@ -359,6 +359,64 @@
       return `S/ ${Number(n || 0).toFixed(2)}`;
     }
 
+    // Auxiliar para obtener o crear categoría, marca o unidad en Neon
+    async function asegurarRegistro(tabla, filtroCol, filtroVal, bodyCrear) {
+      const resBuscar = await fetch(
+        `${NEON_API_URL}/${tabla}?${filtroCol}=eq.${encodeURIComponent(filtroVal)}&select=id`
+      );
+      if (!resBuscar.ok) throw new Error(`Error buscando en ${tabla}`);
+      const encontrados = await resBuscar.json();
+      if (encontrados && encontrados.length > 0) return encontrados[0].id;
+
+      const resCrear = await fetch(`${NEON_API_URL}/${tabla}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify(bodyCrear)
+      });
+      if (!resCrear.ok) throw new Error(`Error creando en ${tabla}`);
+      const creado = await resCrear.json();
+      return creado[0].id;
+    }
+
+    // Convierte las filas de vista_precios_bodega al formato agrupado de tarjetas
+    function agruparDesdeVista(rows) {
+      const mapa = new Map();
+      for (const r of rows) {
+        const id = r.producto_id;
+        if (!mapa.has(id)) {
+          mapa.set(id, {
+            id,
+            nombre: r.producto,
+            categoria: r.categoria || 'Otros',
+            marca: r.marca || 'Sin marca',
+            nota: r.nota || null,
+            precio_unidad: null,
+            precio_mayor: null,
+            detalle_mayor: null,
+            cantidad_mayor: null
+          });
+        }
+        const item = mapa.get(id);
+        const cant = Number(r.cantidad_equivalente || 1);
+        const precio = Number(r.precio);
+        if (cant <= 1) {
+          item.precio_unidad = precio;
+        } else {
+          item.precio_mayor = precio;
+          item.detalle_mayor = r.unidad_medida;
+          item.cantidad_mayor = cant;
+        }
+      }
+      // Si algún producto solo tiene un precio y no era unidad=1, mostrarlo como principal
+      for (const item of mapa.values()) {
+        if (item.precio_unidad === null && item.precio_mayor !== null) {
+          item.precio_unidad = item.precio_mayor;
+          item.precio_mayor = null;
+        }
+      }
+      return Array.from(mapa.values());
+    }
+
     function cargarCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -372,10 +430,12 @@
 
     async function cargarProductos() {
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(
+          `${NEON_API_URL}/vista_precios_bodega?select=producto_id,producto,marca,categoria,unidad_medida,cantidad_equivalente,precio,precio_por_unidad,nota,actualizado_en&order=categoria.asc,producto.asc,cantidad_equivalente.asc`
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        productos = Array.isArray(data) ? data : (data.productos || []);
+        const rows = await res.json();
+        productos = agruparDesdeVista(rows);
         localStorage.setItem(CACHE_KEY, JSON.stringify(productos));
         $('estadoSync').textContent = 'Actualizado';
         renderizar();
@@ -504,29 +564,73 @@
       btn.disabled = true;
       btn.textContent = 'Guardando...';
 
-      const id = $('prodId').value;
-      const payload = {
-        id: id ? Number(id) : undefined,
-        nombre: $('prodNombre').value.trim(),
-        categoria: $('prodCategoria').value,
-        precio_unidad: Number($('prodPrecioUnidad').value),
-        precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
-        detalle_mayor: $('prodDetalleMayor').value.trim() || null,
-        cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
-      };
+      const id = $('prodId').value ? Number($('prodId').value) : null;
+      const nombre = $('prodNombre').value.trim();
+      const categoria = $('prodCategoria').value;
+      const precioUnidad = Number($('prodPrecioUnidad').value);
+      const precioMayor = $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null;
+      const detalleMayor = $('prodDetalleMayor').value.trim() || 'Por mayor';
+      const cantidadMayor = $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null;
 
       try {
-        const res = await fetch(API_URL, {
-          method: id ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        const catId = await asegurarRegistro('categoria', 'nombre', categoria, { nombre: categoria });
+        const marId = await asegurarRegistro('marca', 'nombre', 'Sin marca', { nombre: 'Sin marca' });
+
+        let productoId = id;
+        if (id) {
+          const resUpd = await fetch(`${NEON_API_URL}/producto?id=eq.${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nombre,
+              categoria_id: catId,
+              marca_id: marId,
+              actualizado_en: new Date().toISOString()
+            })
+          });
+          if (!resUpd.ok) throw new Error('Error al actualizar producto');
+          await fetch(`${NEON_API_URL}/producto_precio?producto_id=eq.${id}`, { method: 'DELETE' });
+        } else {
+          const resProd = await fetch(`${NEON_API_URL}/producto`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+            body: JSON.stringify({ categoria_id: catId, marca_id: marId, nombre, nota: null })
+          });
+          if (!resProd.ok) throw new Error('Error al crear producto');
+          const [prod] = await resProd.json();
+          productoId = prod.id;
+        }
+
+        // Guardar precio por unidad
+        const uniId = await asegurarRegistro('unidad_medida', 'nombre', 'Unidad', {
+          nombre: 'Unidad',
+          cantidad_equivalente: 1
         });
-        if (!res.ok) throw new Error('Error al guardar');
+        await fetch(`${NEON_API_URL}/producto_precio`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ producto_id: productoId, unidad_medida_id: uniId, precio: precioUnidad })
+        });
+
+        // Guardar precio por mayor si se llenó
+        if (precioMayor) {
+          const cantFinal = cantidadMayor && cantidadMayor >= 2 ? cantidadMayor : 2;
+          const mayId = await asegurarRegistro('unidad_medida', 'nombre', detalleMayor, {
+            nombre: detalleMayor,
+            cantidad_equivalente: cantFinal
+          });
+          await fetch(`${NEON_API_URL}/producto_precio`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ producto_id: productoId, unidad_medida_id: mayId, precio: precioMayor })
+          });
+        }
+
         $('modalProducto').classList.remove('open');
         mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
         await cargarProductos();
       } catch (err) {
-        mostrarToast('Error al guardar en el servidor');
+        mostrarToast('Error al guardar en Neon');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Guardar';
@@ -537,7 +641,7 @@
       const id = $('prodId').value;
       if (!id || !confirm('¿Eliminar este producto?')) return;
       try {
-        const res = await fetch(`${API_URL}?id=${id}`, { method: 'DELETE' });
+        const res = await fetch(`${NEON_API_URL}/producto?id=eq.${id}`, { method: 'DELETE' });
         if (!res.ok) throw new Error('Error al borrar');
         $('modalProducto').classList.remove('open');
         mostrarToast('Producto eliminado');

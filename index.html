@@ -528,14 +528,9 @@
     }
 
     function escapeHtml(str) {
-      const map = {
-        '&': '&',
-        '<': '<',
-        '>': '>',
-        '"': '"',
-        "'": '''
-      };
-      return String(str ?? '').replace(/[&<>"']/g, (c) => map[c]);
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
     }
 
     function agruparProductos(filas) {

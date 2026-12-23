@@ -874,7 +874,15 @@
       $('buscador').addEventListener('input', renderizarProductos);
       $('btnNuevo').addEventListener('click', abrirModalNuevo);
       $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
-
+      $('btnNuevaCategoria').addEventListener('click', toggleNuevaCategoria);
+      $('btnAgregarCatOk').addEventListener('click', confirmarNuevaCategoria);
+      $('inputNuevaCategoria').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmarNuevaCategoria();
+        }
+      });
+      
       $('modalProducto').addEventListener('click', (e) => {
         if (e.target === $('modalProducto')) {
           $('modalProducto').classList.remove('open');

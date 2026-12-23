@@ -467,7 +467,16 @@
         </div>
         <div class="field">
           <label for="prodCategoria">Categoría</label>
-          <select id="prodCategoria" required></select>
+          <div style="display: flex; gap: 8px;">
+            <select id="prodCategoria" required style="flex: 1;"></select>
+            <button
+              type="button"
+              id="btnNuevaCategoria"
+              class="btn"
+              title="Agregar nueva categoría"
+              style="flex: 0 0 44px; padding: 0; background: #e0ecff; color: #083aa3; font-size: 1.25rem; line-height: 1;"
+            >+</button>
+          </div>
         </div>
         <div class="row-2">
           <div class="field">

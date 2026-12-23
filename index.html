@@ -771,6 +771,49 @@
       $('modalProducto').classList.add('open');
     }
 
+    function toggleNuevaCategoria() {
+      const wrap = $('nuevaCategoriaWrap');
+      const input = $('inputNuevaCategoria');
+      const abierto = wrap.style.display === 'flex';
+
+      if (abierto) {
+        wrap.style.display = 'none';
+        input.value = '';
+      } else {
+        wrap.style.display = 'flex';
+        input.focus();
+      }
+    }
+
+    function confirmarNuevaCategoria() {
+      const input = $('inputNuevaCategoria');
+      const nombre = input.value.trim();
+      if (!nombre) {
+        mostrarToast('Escribe un nombre para la categoría');
+        return;
+      }
+
+      const select = $('prodCategoria');
+      const existe = Array.from(select.options).find(
+        (opt) => normalizar(opt.value) === normalizar(nombre)
+      );
+
+      if (existe) {
+        select.value = existe.value;
+        mostrarToast(`Ya existe "${existe.value}"`);
+      } else {
+        const opt = document.createElement('option');
+        opt.value = nombre;
+        opt.textContent = nombre;
+        select.appendChild(opt);
+        select.value = nombre;
+        mostrarToast(`Categoría "${nombre}" seleccionada`);
+      }
+
+      input.value = '';
+      $('nuevaCategoriaWrap').style.display = 'none';
+    }
+
     function abrirEdicion(id) {
       const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
       if (!p) return;

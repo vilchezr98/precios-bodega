@@ -69,44 +69,7 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
-    /* Barra de estado / contador */
-    .meta-bar {
-      max-width: 1100px;
-      margin: 14px auto 8px;
-      padding: 0 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .meta-bar-title {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    /* Botón Volver a categorías */
-    .btn-volver {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #e0ecff;
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-volver:active {
-      transform: scale(0.96);
-    }
-
-    /* Vista 1: Cajas (Categorías) */
+    /* Sección de Bloques de Categorías */
     .bloques-wrap {
       max-width: 1100px;
       margin: 16px auto 0;
@@ -129,7 +92,7 @@
     .bloques-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
 
     @media (min-width: 640px) {
@@ -141,14 +104,14 @@
     .bloque-card {
       background: var(--card);
       border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 126px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      min-height: 118px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       text-align: left;
     }
@@ -157,37 +120,42 @@
       transform: scale(0.97);
     }
 
+    .bloque-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(11, 79, 214, 0.18);
+    }
+
     .bloque-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .bloque-pill {
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       color: #fff;
       white-space: nowrap;
     }
 
     .bloque-icon {
-      font-size: 1.85rem;
+      font-size: 1.65rem;
       line-height: 1;
     }
 
     .bloque-nombre {
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .bloque-desc {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       line-height: 1.25;
       display: -webkit-box;
@@ -197,6 +165,9 @@
     }
 
     /* Variantes de color pastel estilo catálogo */
+    .bloque-todos { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+    .bloque-todos .bloque-pill { background: var(--primary); }
+
     .bloque-abarrotes { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
     .bloque-abarrotes .bloque-pill { background: #16a34a; }
 
@@ -218,7 +189,23 @@
     .bloque-otros { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); }
     .bloque-otros .bloque-pill { background: #7e22ce; }
 
-    /* Vista 2: Productos dentro de la caja */
+    .meta-bar {
+      max-width: 1100px;
+      margin: 18px auto 10px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .meta-bar-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
     main {
       max-width: 1100px;
       margin: 0 auto;
@@ -699,22 +686,20 @@
     />
   </header>
 
-  <!-- Vista 1: Solo Cajas (Categorías) -->
-  <section class="bloques-wrap" id="vista-cajas">
-    <div class="section-title">Elige una categoría</div>
-    <div class="section-sub">Toca una caja para ver sus productos</div>
+  <section class="bloques-wrap">
+    <div class="section-title">Categorías (Bloques)</div>
+    <div class="section-sub">Toca un bloque para filtrar tus productos</div>
     <div id="categorias-container" class="bloques-grid"></div>
   </section>
 
-  <!-- Barra de navegación cuando se está dentro de una caja o buscando -->
-  <div class="meta-bar" id="barra-productos" style="display: none;">
-    <button type="button" class="btn-volver" id="btnVolver">← Categorías</button>
-    <span class="meta-bar-title" id="titulo-seccion"></span>
-    <span id="contador"></span>
+  <div class="meta-bar">
+    <span class="meta-bar-title" id="titulo-seccion">Todos los productos</span>
+    <span id="contador">Cargando...</span>
   </div>
 
-  <!-- Vista 2: Productos de la caja seleccionada (o resultados de búsqueda) -->
-  <main id="lista-productos" style="display: none;"></main>
+  <main id="lista-productos">
+    <div class="estado">Cargando productos...</div>
+  </main>
 
   <button type="button" class="fab-nuevo" id="btnNuevo" aria-label="Agregar nuevo producto">
     + Nuevo producto
@@ -834,8 +819,7 @@
     const FAVS_KEY = 'bodega_favoritos_v1';
 
     let productosAgrupados = [];
-    // null = mostrando solo las cajas (categorías)
-    let categoriaActiva = null;
+    let categoriaActiva = 'Todos';
     let carrito = new Map();
     let favoritos = new Set(JSON.parse(localStorage.getItem(FAVS_KEY) || '[]'));
 
@@ -867,6 +851,7 @@
 
     function obtenerEstiloCategoria(cat) {
       const n = normalizar(cat);
+      if (n === 'todos') return { cls: 'bloque-todos', icon: '🏪' };
       if (n.includes('abarrote')) return { cls: 'bloque-abarrotes', icon: '🍚' };
       if (n.includes('bebida') || n.includes('gaseosa') || n.includes('cerveza')) return { cls: 'bloque-bebidas', icon: '🥤' };
       if (n.includes('lacteo') || n.includes('leche') || n.includes('queso')) return { cls: 'bloque-lacteos', icon: '🥛' };
@@ -884,7 +869,7 @@
         })
         .filter((v) => v !== null && !isNaN(v));
 
-      if (!precios.length) return '0 prod.';
+      if (!precios.length) return 'Sin precio';
       const min = Math.min(...precios);
       return `Desde S/ ${min.toFixed(2)}`;
     }
@@ -892,7 +877,7 @@
     function obtenerEjemplos(listaProds) {
       const nombres = listaProds.slice(0, 2).map((p) => p.producto);
       const total = listaProds.length;
-      if (!nombres.length) return '0 productos';
+      if (!nombres.length) return '0 prod.';
       return `${nombres.join(', ')} • ${total} prod.`;
     }
 
@@ -904,7 +889,7 @@
         favoritos.add(id);
       }
       localStorage.setItem(FAVS_KEY, JSON.stringify([...favoritos]));
-      actualizarVista();
+      renderizarProductos();
     }
 
     function agregarAlCarrito(id, event) {
@@ -1058,20 +1043,29 @@
           .filter(Boolean)
       )].sort((a, b) => a.localeCompare(b, 'es'));
 
-      if (categoriaActiva && !categoriasUnicas.includes(categoriaActiva)) {
-        categoriaActiva = null;
+      if (categoriaActiva !== 'Todos' && !categoriasUnicas.includes(categoriaActiva)) {
+        categoriaActiva = 'Todos';
       }
 
-      container.innerHTML = categoriasUnicas.map((cat) => {
-        const prodsCat = productosAgrupados.filter((p) => p.categoria === cat);
+      const todas = ['Todos', ...categoriasUnicas];
+
+      container.innerHTML = todas.map((cat) => {
+        const prodsCat = cat === 'Todos'
+          ? productosAgrupados
+          : productosAgrupados.filter((p) => p.categoria === cat);
+
         const estilo = obtenerEstiloCategoria(cat);
-        const pillText = obtenerResumenRango(prodsCat);
-        const descText = obtenerEjemplos(prodsCat);
+        const pillText = cat === 'Todos'
+          ? `${prodsCat.length} prod.`
+          : obtenerResumenRango(prodsCat);
+        const descText = cat === 'Todos'
+          ? 'Ver todo el catálogo'
+          : obtenerEjemplos(prodsCat);
 
         return `
           <button
             type="button"
-            class="bloque-card ${estilo.cls}"
+            class="bloque-card ${estilo.cls} ${cat === categoriaActiva ? 'active' : ''}"
             data-cat="${escapeHtml(cat)}"
           >
             <div class="bloque-top">
@@ -1089,8 +1083,8 @@
       container.querySelectorAll('.bloque-card').forEach((btn) => {
         btn.addEventListener('click', () => {
           categoriaActiva = btn.getAttribute('data-cat');
-          actualizarVista();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          renderizarCategorias();
+          renderizarProductos();
         });
       });
 
@@ -1107,28 +1101,14 @@
       }
     }
 
-    function actualizarVista() {
-      const query = normalizar($('buscador').value);
-      const mostrarCajas = !categoriaActiva && !query;
-
-      $('vista-cajas').style.display = mostrarCajas ? 'block' : 'none';
-      $('barra-productos').style.display = mostrarCajas ? 'none' : 'flex';
-      $('lista-productos').style.display = mostrarCajas ? 'none' : 'flex';
-
-      if (mostrarCajas) {
-        return;
-      }
-
-      renderizarProductos(query);
-    }
-
-    function renderizarProductos(query) {
+    function renderizarProductos() {
       const lista = $('lista-productos');
       const contador = $('contador');
       const titulo = $('titulo-seccion');
+      const query = normalizar($('buscador').value);
 
       const filtrados = productosAgrupados.filter((p) => {
-        const coincideCat = !categoriaActiva || p.categoria === categoriaActiva;
+        const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
         if (!coincideCat) return false;
         if (!query) return true;
 
@@ -1145,11 +1125,11 @@
         return a.producto.localeCompare(b.producto, 'es');
       });
 
-      titulo.textContent = categoriaActiva ? categoriaActiva : 'Búsqueda';
+      titulo.textContent = categoriaActiva === 'Todos' ? 'Todos los productos' : categoriaActiva;
       contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
 
       if (!filtrados.length) {
-        lista.innerHTML = '<div class="estado">No se encontraron productos en esta caja.</div>';
+        lista.innerHTML = '<div class="estado">No se encontraron productos.</div>';
         return;
       }
 
@@ -1238,9 +1218,6 @@
       $('formProducto').reset();
       $('prodId').value = '';
       $('prodMarca').value = 'Sin marca';
-      if (categoriaActiva) {
-        $('prodCategoria').value = categoriaActiva;
-      }
       $('btnEliminar').style.display = 'none';
       $('nuevaCategoriaWrap').style.display = 'none';
       $('modalProducto').classList.add('open');
@@ -1313,7 +1290,7 @@
     function aplicarDatos(filas) {
       productosAgrupados = agruparProductos(filas);
       renderizarCategorias();
-      actualizarVista();
+      renderizarProductos();
     }
 
     async function cargarPrecios() {
@@ -1340,21 +1317,15 @@
       } catch (err) {
         console.error('Error cargando /api/precios:', err);
         if (!productosAgrupados.length) {
-          $('categorias-container').innerHTML =
-            '<div class="estado" style="grid-column: 1 / -1;">No se pudo cargar la lista de precios. Revisa tu conexión.</div>';
+          $('lista-productos').innerHTML =
+            '<div class="estado">No se pudo cargar la lista de precios. Revisa tu conexión.</div>';
+          $('contador').textContent = '0 productos';
         }
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      $('buscador').addEventListener('input', actualizarVista);
-      $('btnVolver').addEventListener('click', () => {
-        categoriaActiva = null;
-        $('buscador').value = '';
-        actualizarVista();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
+      $('buscador').addEventListener('input', renderizarProductos);
       $('btnNuevo').addEventListener('click', abrirModalNuevo);
       $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
       $('btnNuevaCategoria').addEventListener('click', toggleNuevaCategoria);

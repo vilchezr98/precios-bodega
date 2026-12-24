@@ -11,6 +11,8 @@
       --primary-dark: #083aa3;
       --accent: #10b981;
       --accent-dark: #059669;
+      --wsp: #16a34a;
+      --wsp-dark: #15803d;
       --danger: #dc2626;
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -118,7 +120,6 @@
       display: flex;
     }
 
-    /* En celulares muy angostos (< 390px) el buscador baja limpio */
     @media (max-width: 390px) {
       .header-row {
         flex-wrap: wrap;
@@ -238,7 +239,6 @@
       white-space: nowrap;
     }
 
-    /* Variantes de color pastel */
     .bloque-todos { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
     .bloque-todos .bloque-pill { background: var(--primary); }
 
@@ -280,7 +280,6 @@
       color: var(--text);
     }
 
-    /* Grilla responsive de productos */
     main {
       max-width: 1200px;
       margin: 0 auto;
@@ -500,7 +499,6 @@
       font-size: 0.95rem;
     }
 
-    /* Botón flotante + Nuevo producto */
     .fab-nuevo {
       position: fixed;
       right: 16px;
@@ -533,7 +531,6 @@
       transform: scale(0.96);
     }
 
-    /* Barra inferior de Carrito */
     .cart-bar {
       position: fixed;
       left: 0;
@@ -562,10 +559,9 @@
     .cart-bar-right {
       font-size: 0.9rem;
       font-weight: 700;
-      color: #93c5fd;
+      color: #86efac;
     }
 
-    /* Modales responsive */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -633,7 +629,7 @@
     .modal-actions {
       display: flex;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 12px;
     }
 
     .btn {
@@ -660,6 +656,32 @@
       cursor: not-allowed;
     }
 
+    .btn-wsp {
+      width: 100%;
+      background: var(--wsp);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-wsp:hover {
+      background: var(--wsp-dark);
+    }
+
+    .btn-wsp:active {
+      transform: scale(0.98);
+    }
+
     .btn-cancel {
       background: #e2e8f0;
       color: var(--text);
@@ -670,7 +692,6 @@
       color: var(--danger);
     }
 
-    /* Estilos carrito */
     .cart-list {
       display: flex;
       flex-direction: column;
@@ -750,6 +771,31 @@
       color: var(--danger);
     }
 
+    .wsp-box {
+      margin-top: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .wsp-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 4px;
+    }
+
+    .wsp-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
     .toast {
       position: fixed;
       bottom: 118px;
@@ -812,7 +858,7 @@
 
   <div class="cart-bar" id="cartBar">
     <span class="cart-bar-left" id="cartSummary">🛒 Carrito: 0 items • Total S/ 0.00</span>
-    <span class="cart-bar-right">Ver / Vuelto →</span>
+    <span class="cart-bar-right">Ver / WSP →</span>
   </div>
 
   <!-- Modal Producto -->
@@ -889,7 +935,7 @@
     </div>
   </div>
 
-  <!-- Modal Carrito / Vuelto -->
+  <!-- Modal Carrito / Vuelto / WhatsApp -->
   <div class="modal-backdrop" id="modalCarrito">
     <div class="modal">
       <h2>Carrito rápido y vuelto</h2>
@@ -909,6 +955,15 @@
         </div>
         <div class="vuelto-resultado" id="vueltoResultado"></div>
       </div>
+
+      <div class="wsp-box">
+        <label for="inputWspNumero">Tu número de WhatsApp (opcional, se guarda solo)</label>
+        <input type="tel" id="inputWspNumero" placeholder="Ej. 987654321 (o déjalo vacío para elegir chat)" />
+        <button type="button" class="btn-wsp" id="btnEnviarWsp">
+          📲 Enviar resumen por WhatsApp
+        </button>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-danger" id="btnVaciarCarrito" style="flex:0.7;">Vaciar</button>
         <button type="button" class="btn btn-primary" id="btnCerrarCarrito">Cerrar</button>
@@ -922,6 +977,7 @@
     const API_URL = '/api/precios';
     const CACHE_KEY = 'bodega_precios_cache_v3';
     const FAVS_KEY = 'bodega_favoritos_v1';
+    const WSP_NUM_KEY = 'bodega_wsp_numero_v1';
 
     let productosAgrupados = [];
     let categoriaActiva = 'Todos';
@@ -1059,6 +1115,61 @@
         resEl.textContent = `Vuelto: S/ ${diff.toFixed(2)}`;
         resEl.classList.remove('falta');
       }
+    }
+
+    function enviarPorWhatsApp() {
+      if (!carrito.size) {
+        mostrarToast('El carrito está vacío');
+        return;
+      }
+
+      const rawNum = $('inputWspNumero').value.replace(/\D/g, '');
+      localStorage.setItem(WSP_NUM_KEY, $('inputWspNumero').value.trim());
+
+      // Si es número peruano de 9 dígitos, agregar 51 automáticamente
+      let phone = '';
+      if (rawNum.length === 9 && rawNum.startsWith('9')) {
+        phone = '51' + rawNum;
+      } else if (rawNum.length >= 10) {
+        phone = rawNum;
+      }
+
+      const now = new Date();
+      const fecha = now.toLocaleDateString('es-PE');
+      const hora = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+      const lineas = [
+        `🧾 *REGISTRO DE VENTA - ${fecha} ${hora}*`,
+        ''
+      ];
+
+      let total = 0;
+      carrito.forEach((item) => {
+        const sub = item.precio * item.qty;
+        total += sub;
+        lineas.push(`• ${item.qty} x ${item.nombre} (S/ ${item.precio.toFixed(2)}) = *S/ ${sub.toFixed(2)}*`);
+      });
+
+      lineas.push('');
+      lineas.push(`*TOTAL: S/ ${total.toFixed(2)}*`);
+
+      const paga = parseFloat($('inputPagaCon').value);
+      if (!isNaN(paga) && paga > 0) {
+        const diff = paga - total;
+        lineas.push(`Paga con: S/ ${paga.toFixed(2)}`);
+        if (diff >= 0) {
+          lineas.push(`Vuelto: S/ ${diff.toFixed(2)}`);
+        } else {
+          lineas.push(`Falta: S/ ${Math.abs(diff).toFixed(2)}`);
+        }
+      }
+
+      const texto = encodeURIComponent(lineas.join('\n'));
+      const url = phone
+        ? `https://wa.me/${phone}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function renderizarModalCarrito() {
@@ -1425,6 +1536,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const savedWsp = localStorage.getItem(WSP_NUM_KEY);
+      if (savedWsp) $('inputWspNumero').value = savedWsp;
+
       $('buscador').addEventListener('input', renderizarProductos);
       $('btnLimpiarBusqueda').addEventListener('click', () => {
         $('buscador').value = '';
@@ -1464,6 +1578,11 @@
         $('inputPagaCon').value = '';
         actualizarBarraCarrito();
         $('modalCarrito').classList.remove('open');
+      });
+
+      $('btnEnviarWsp').addEventListener('click', enviarPorWhatsApp);
+      $('inputWspNumero').addEventListener('input', () => {
+        localStorage.setItem(WSP_NUM_KEY, $('inputWspNumero').value.trim());
       });
 
       $('inputPagaCon').addEventListener('input', calcularVuelto);

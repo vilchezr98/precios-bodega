@@ -21,6 +21,7 @@
       --green-bg: #dcfce7;
       --amber: #b45309;
       --amber-bg: #fef3c7;
+      --star: #f59e0b;
     }
 
     * {
@@ -33,7 +34,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 96px;
+      padding-bottom: 130px;
     }
 
     header {
@@ -116,6 +117,7 @@
       padding: 0 16px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.85rem;
       color: var(--muted);
     }
@@ -147,18 +149,38 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
     }
 
     .prod-info {
       flex: 1;
     }
 
+    .prod-nombre-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .btn-star {
+      background: none;
+      border: none;
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+    }
+
+    .btn-star.fav {
+      color: var(--star);
+    }
+
     .prod-nombre {
       font-size: 1rem;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 6px;
       line-height: 1.3;
     }
 
@@ -191,20 +213,47 @@
       color: var(--amber);
     }
 
+    .prod-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .prod-precio {
       text-align: right;
       white-space: nowrap;
     }
 
     .precio-valor {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--primary);
     }
 
     .precio-unidad-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
+    }
+
+    .btn-add-cart {
+      background: #e0ecff;
+      color: var(--primary-dark);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-add-cart:active {
+      background: var(--primary);
+      color: #fff;
     }
 
     .presentaciones {
@@ -285,7 +334,7 @@
       border: none;
       border-radius: 999px;
       padding: 14px 22px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       letter-spacing: 0.2px;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
@@ -293,7 +342,11 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, bottom 0.2s ease, background 0.15s ease;
+    }
+
+    body.con-carrito .fab-nuevo {
+      bottom: 68px;
     }
 
     .fab-nuevo:hover {
@@ -305,7 +358,39 @@
       transform: scale(0.96);
     }
 
-    /* Modal */
+    /* Barra inferior de Carrito */
+    .cart-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: #0f172a;
+      color: #fff;
+      padding: 13px 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .cart-bar.open {
+      display: flex;
+    }
+
+    .cart-bar-left {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .cart-bar-right {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -404,9 +489,85 @@
       color: var(--danger);
     }
 
+    /* Estilos carrito */
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      gap: 8px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-qty {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vuelto-box {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .billetes-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .billete-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .vuelto-resultado {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 6px;
+    }
+
+    .vuelto-resultado.falta {
+      color: var(--danger);
+    }
+
     .toast {
       position: fixed;
-      bottom: 84px;
+      bottom: 118px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -417,6 +578,8 @@
       font-weight: 600;
       display: none;
       z-index: 100;
+      text-align: center;
+      max-width: 90vw;
     }
 
     .toast.show {
@@ -434,7 +597,7 @@
       type="search"
       id="buscador"
       class="search-box"
-      placeholder="Buscar producto (ej. Pilsen, Leche, Guaraná, Cable)..."
+      placeholder="Buscar producto o marca (ej. Pilsen, Gloria, Cable)..."
       autocomplete="off"
     />
   </header>
@@ -456,6 +619,12 @@
     + Nuevo producto
   </button>
 
+  <div class="cart-bar" id="cartBar">
+    <span class="cart-bar-left" id="cartSummary">🛒 Carrito: 0 items • Total S/ 0.00</span>
+    <span class="cart-bar-right">Ver / Vuelto →</span>
+  </div>
+
+  <!-- Modal Producto -->
   <div class="modal-backdrop" id="modalProducto">
     <div class="modal">
       <h2 id="modalTitulo">Nuevo Producto</h2>
@@ -463,7 +632,11 @@
         <input type="hidden" id="prodId" />
         <div class="field">
           <label for="prodNombre">Nombre del producto</label>
-          <input type="text" id="prodNombre" required placeholder="Ej. Cerveza Pilsen 630ml" />
+          <input type="text" id="prodNombre" required placeholder="Ej. Sal Marina" />
+        </div>
+        <div class="field">
+          <label for="prodMarca">Marca</label>
+          <input type="text" id="prodMarca" value="Sin marca" placeholder="Ej. Lobos, Costeño, Sin marca" />
         </div>
         <div class="field">
           <label for="prodCategoria">Categoría</label>
@@ -512,6 +685,10 @@
             <input type="number" id="prodCantidadMayor" min="2" step="1" placeholder="Ej. 12" />
           </div>
         </div>
+        <div class="field">
+          <label for="prodNota">Nota (opcional)</label>
+          <input type="text" id="prodNota" placeholder="Ej. Traer envase, solo efectivo" />
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-danger" id="btnEliminar" style="display:none; flex:0.6;">Borrar</button>
           <button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
@@ -521,14 +698,44 @@
     </div>
   </div>
 
+  <!-- Modal Carrito / Vuelto -->
+  <div class="modal-backdrop" id="modalCarrito">
+    <div class="modal">
+      <h2>Carrito rápido y vuelto</h2>
+      <div class="cart-list" id="cartList"></div>
+      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; margin-bottom:8px;">
+        <span>Total a cobrar:</span>
+        <span id="cartTotalModal">S/ 0.00</span>
+      </div>
+      <div class="vuelto-box">
+        <label for="inputPagaCon" style="font-size:0.82rem; font-weight:600; color:#334155;">¿Con cuánto paga el cliente? (S/)</label>
+        <input type="number" id="inputPagaCon" step="0.10" min="0" placeholder="Ej. 20.00" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px; font-size:1rem;" />
+        <div class="billetes-row">
+          <button type="button" class="billete-btn" data-val="10">S/ 10</button>
+          <button type="button" class="billete-btn" data-val="20">S/ 20</button>
+          <button type="button" class="billete-btn" data-val="50">S/ 50</button>
+          <button type="button" class="billete-btn" data-val="100">S/ 100</button>
+        </div>
+        <div class="vuelto-resultado" id="vueltoResultado"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="btnVaciarCarrito" style="flex:0.7;">Vaciar</button>
+        <button type="button" class="btn btn-primary" id="btnCerrarCarrito">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const API_URL = '/api/precios';
     const CACHE_KEY = 'bodega_precios_cache_v3';
+    const FAVS_KEY = 'bodega_favoritos_v1';
 
     let productosAgrupados = [];
     let categoriaActiva = 'Todos';
+    let carrito = new Map();
+    let favoritos = new Set(JSON.parse(localStorage.getItem(FAVS_KEY) || '[]'));
 
     const $ = (id) => document.getElementById(id);
 
@@ -544,7 +751,7 @@
       return (texto || '')
         .toString()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[̀-ͯ]/g, '')
         .replace(/["'“”]/g, '')
         .toLowerCase()
         .trim();
@@ -554,6 +761,118 @@
       const div = document.createElement('div');
       div.textContent = str ?? '';
       return div.innerHTML;
+    }
+
+    function toggleFavorito(id, event) {
+      event.stopPropagation();
+      if (favoritos.has(id)) {
+        favoritos.delete(id);
+      } else {
+        favoritos.add(id);
+      }
+      localStorage.setItem(FAVS_KEY, JSON.stringify([...favoritos]));
+      renderizarProductos();
+    }
+
+    function agregarAlCarrito(id, event) {
+      event.stopPropagation();
+      const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
+      if (!p) return;
+      const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+      if (carrito.has(id)) {
+        carrito.get(id).qty += 1;
+      } else {
+        carrito.set(id, {
+          id,
+          nombre: p.producto,
+          precio: Number(unitaria.precio),
+          qty: 1
+        });
+      }
+      actualizarBarraCarrito();
+      mostrarToast(`+1 ${p.producto}`);
+    }
+
+    function cambiarQtyCarrito(id, delta) {
+      const item = carrito.get(id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) carrito.delete(id);
+      actualizarBarraCarrito();
+      renderizarModalCarrito();
+    }
+
+    function obtenerTotalCarrito() {
+      let total = 0;
+      let count = 0;
+      carrito.forEach((item) => {
+        total += item.precio * item.qty;
+        count += item.qty;
+      });
+      return { total, count };
+    }
+
+    function actualizarBarraCarrito() {
+      const { total, count } = obtenerTotalCarrito();
+      const bar = $('cartBar');
+      if (count > 0) {
+        bar.classList.add('open');
+        document.body.classList.add('con-carrito');
+        $('cartSummary').textContent = `🛒 Carrito: ${count} ${count === 1 ? 'item' : 'items'} • Total S/ ${total.toFixed(2)}`;
+      } else {
+        bar.classList.remove('open');
+        document.body.classList.remove('con-carrito');
+      }
+    }
+
+    function calcularVuelto() {
+      const { total } = obtenerTotalCarrito();
+      const paga = parseFloat($('inputPagaCon').value);
+      const resEl = $('vueltoResultado');
+      if (isNaN(paga) || paga <= 0) {
+        resEl.textContent = '';
+        return;
+      }
+      const diff = paga - total;
+      if (diff < 0) {
+        resEl.textContent = `Falta: S/ ${Math.abs(diff).toFixed(2)}`;
+        resEl.classList.add('falta');
+      } else {
+        resEl.textContent = `Vuelto: S/ ${diff.toFixed(2)}`;
+        resEl.classList.remove('falta');
+      }
+    }
+
+    function renderizarModalCarrito() {
+      const { total } = obtenerTotalCarrito();
+      $('cartTotalModal').textContent = `S/ ${total.toFixed(2)}`;
+      const list = $('cartList');
+      if (!carrito.size) {
+        list.innerHTML = '<div style="text-align:center; color:#64748b; padding:12px;">El carrito está vacío.</div>';
+        $('vueltoResultado').textContent = '';
+        return;
+      }
+      list.innerHTML = [...carrito.values()].map((item) => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div style="font-weight:700;">${escapeHtml(item.nombre)}</div>
+            <div style="color:#64748b; font-size:0.8rem;">S/ ${item.precio.toFixed(2)} c/u • Subtotal: S/ ${(item.precio * item.qty).toFixed(2)}</div>
+          </div>
+          <div class="cart-item-qty">
+            <button type="button" class="qty-btn" data-id="${item.id}" data-delta="-1">−</button>
+            <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
+            <button type="button" class="qty-btn" data-id="${item.id}" data-delta="1">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.qty-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cambiarQtyCarrito(Number(btn.getAttribute('data-id')), Number(btn.getAttribute('data-delta')));
+        });
+      });
+
+      calcularVuelto();
     }
 
     function agruparProductos(filas) {
@@ -695,6 +1014,13 @@
         return textoBuscable.includes(query);
       });
 
+      filtrados.sort((a, b) => {
+        const favA = favoritos.has(Number(a.producto_id)) ? 1 : 0;
+        const favB = favoritos.has(Number(b.producto_id)) ? 1 : 0;
+        if (favA !== favB) return favB - favA;
+        return a.producto.localeCompare(b.producto, 'es');
+      });
+
       contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
 
       if (!filtrados.length) {
@@ -706,6 +1032,7 @@
         const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
         const extras = p.presentaciones.filter((x) => x !== unitaria);
         const mostrarMarca = p.marca && normalizar(p.marca) !== 'sin marca';
+        const esFav = favoritos.has(Number(p.producto_id));
 
         const extrasHtml = extras.length ? `
           <div class="presentaciones">
@@ -738,16 +1065,22 @@
           <article class="card" data-id="${Number(p.producto_id)}">
             <div class="card-main">
               <div class="prod-info">
-                <div class="prod-nombre">${escapeHtml(p.producto)}</div>
+                <div class="prod-nombre-row">
+                  <button type="button" class="btn-star ${esFav ? 'fav' : ''}" data-fav="${Number(p.producto_id)}" title="Favorito">${esFav ? '★' : '☆'}</button>
+                  <div class="prod-nombre">${escapeHtml(p.producto)}</div>
+                </div>
                 <div class="badges">
                   <span class="badge badge-cat">${escapeHtml(p.categoria)}</span>
                   ${mostrarMarca ? `<span class="badge badge-marca">${escapeHtml(p.marca)}</span>` : ''}
                   ${p.nota ? `<span class="badge badge-nota">${escapeHtml(p.nota)}</span>` : ''}
                 </div>
               </div>
-              <div class="prod-precio">
-                <div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
-                <div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+              <div class="prod-right">
+                <div class="prod-precio">
+                  <div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
+                  <div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+                </div>
+                <button type="button" class="btn-add-cart" data-add="${Number(p.producto_id)}" title="Agregar al carrito">+</button>
               </div>
             </div>
             ${extrasHtml}
@@ -761,12 +1094,25 @@
           abrirEdicion(id);
         });
       });
+
+      lista.querySelectorAll('.btn-star').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          toggleFavorito(Number(btn.getAttribute('data-fav')), e);
+        });
+      });
+
+      lista.querySelectorAll('.btn-add-cart').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          agregarAlCarrito(Number(btn.getAttribute('data-add')), e);
+        });
+      });
     }
 
     function abrirModalNuevo() {
       $('modalTitulo').textContent = 'Nuevo Producto';
       $('formProducto').reset();
       $('prodId').value = '';
+      $('prodMarca').value = 'Sin marca';
       $('btnEliminar').style.display = 'none';
       $('nuevaCategoriaWrap').style.display = 'none';
       $('modalProducto').classList.add('open');
@@ -824,12 +1170,15 @@
       $('modalTitulo').textContent = 'Editar Producto';
       $('prodId').value = p.producto_id;
       $('prodNombre').value = p.producto;
+      $('prodMarca').value = p.marca ? p.marca : 'Sin marca';
       $('prodCategoria').value = p.categoria;
       $('prodPrecioUnidad').value = unitaria ? Number(unitaria.precio).toFixed(2) : '';
       $('prodPrecioMayor').value = mayor ? Number(mayor.precio).toFixed(2) : '';
       $('prodDetalleMayor').value = mayor ? mayor.unidad_medida : '';
       $('prodCantidadMayor').value = mayor ? mayor.cantidad_equivalente : '';
+      $('prodNota').value = p.nota || '';
       $('btnEliminar').style.display = 'block';
+      $('nuevaCategoriaWrap').style.display = 'none';
       $('modalProducto').classList.add('open');
     }
 
@@ -883,11 +1232,36 @@
           confirmarNuevaCategoria();
         }
       });
-      
+
       $('modalProducto').addEventListener('click', (e) => {
         if (e.target === $('modalProducto')) {
           $('modalProducto').classList.remove('open');
         }
+      });
+
+      $('cartBar').addEventListener('click', () => {
+        renderizarModalCarrito();
+        $('modalCarrito').classList.add('open');
+      });
+
+      $('btnCerrarCarrito').addEventListener('click', () => $('modalCarrito').classList.remove('open'));
+      $('modalCarrito').addEventListener('click', (e) => {
+        if (e.target === $('modalCarrito')) $('modalCarrito').classList.remove('open');
+      });
+
+      $('btnVaciarCarrito').addEventListener('click', () => {
+        carrito.clear();
+        $('inputPagaCon').value = '';
+        actualizarBarraCarrito();
+        $('modalCarrito').classList.remove('open');
+      });
+
+      $('inputPagaCon').addEventListener('input', calcularVuelto);
+      document.querySelectorAll('.billete-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('inputPagaCon').value = btn.getAttribute('data-val');
+          calcularVuelto();
+        });
       });
 
       $('formProducto').addEventListener('submit', async (e) => {
@@ -900,7 +1274,9 @@
         const payload = {
           id,
           nombre: $('prodNombre').value.trim(),
+          marca: $('prodMarca').value.trim() || 'Sin marca',
           categoria: $('prodCategoria').value,
+          nota: $('prodNota').value.trim() || null,
           precio_unidad: Number($('prodPrecioUnidad').value),
           precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
           detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
@@ -913,7 +1289,16 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const msg = errData.error || `HTTP ${res.status}`;
+            if (msg.includes('producto_nombre_key')) {
+              mostrarToast('Ese producto ya existe en la BD');
+            } else {
+              mostrarToast(msg);
+            }
+            return;
+          }
 
           $('modalProducto').classList.remove('open');
           mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');

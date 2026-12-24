@@ -1,4 +1,2089 @@
 <!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+<title>Lista de Precios</title>
+
+<meta name="theme-color" content="#0b4fd6" />
+
+<style>
+
+:root {
+
+--primary: #0b4fd6;
+
+--primary-dark: #083aa3;
+
+--accent: #10b981;
+
+--accent-dark: #059669;
+
+--danger: #dc2626;
+
+--bg: #f1f5f9;
+
+--card: #ffffff;
+
+--text: #0f172a;
+
+--muted: #64748b;
+
+--border: #e2e8f0;
+
+--green: #16a34a;
+
+--green-bg: #dcfce7;
+
+--amber: #b45309;
+
+--amber-bg: #fef3c7;
+
+}
+
+
+
+{
+box-sizing: border-box;
+
+margin: 0;
+
+padding: 0;
+
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+}
+
+
+
+body {
+
+background: var(--bg);
+
+color: var(--text);
+
+padding-bottom: 96px;
+
+}
+
+
+
+header {
+
+background: var(--primary);
+
+color: #fff;
+
+padding: 16px 16px 20px;
+
+position: sticky;
+
+top: 0;
+
+z-index: 20;
+
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+
+}
+
+
+
+.header-top {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+margin-bottom: 12px;
+
+}
+
+
+
+.header-top h1 {
+
+font-size: 1.25rem;
+
+font-weight: 700;
+
+}
+
+
+
+.search-box {
+
+width: 100%;
+
+padding: 12px 16px;
+
+border-radius: 10px;
+
+border: none;
+
+font-size: 0.98rem;
+
+outline: none;
+
+box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+
+}
+
+
+
+.filtros-wrap {
+
+max-width: 1100px;
+
+margin: 14px auto 0;
+
+padding: 0 16px;
+
+}
+
+
+
+.filtros-categorias {
+
+display: flex;
+
+gap: 8px;
+
+overflow-x: auto;
+
+padding-bottom: 6px;
+
+scrollbar-width: none;
+
+}
+
+
+
+.filtros-categorias::-webkit-scrollbar {
+
+display: none;
+
+}
+
+
+
+.chip {
+
+background: #fff;
+
+color: #334155;
+
+border: 1px solid var(--border);
+
+padding: 7px 14px;
+
+border-radius: 999px;
+
+font-size: 0.88rem;
+
+font-weight: 600;
+
+cursor: pointer;
+
+white-space: nowrap;
+
+transition: all 0.15s ease;
+
+}
+
+
+
+.chip:hover {
+
+border-color: var(--primary);
+
+color: var(--primary);
+
+}
+
+
+
+.chip.active {
+
+background: var(--primary);
+
+color: #fff;
+
+border-color: var(--primary);
+
+}
+
+
+
+.meta-bar {
+
+max-width: 1100px;
+
+margin: 8px auto 12px;
+
+padding: 0 16px;
+
+display: flex;
+
+justify-content: space-between;
+
+font-size: 0.85rem;
+
+color: var(--muted);
+
+}
+
+
+
+main {
+
+max-width: 1100px;
+
+margin: 0 auto;
+
+padding: 0 16px;
+
+display: flex;
+
+flex-direction: column;
+
+gap: 10px;
+
+}
+
+
+
+.card {
+
+background: var(--card);
+
+border: 1px solid var(--border);
+
+border-radius: 12px;
+
+padding: 14px 16px;
+
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+cursor: pointer;
+
+transition: transform 0.1s ease;
+
+}
+
+
+
+.card:active {
+
+transform: scale(0.99);
+
+}
+
+
+
+.card-main {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: flex-start;
+
+gap: 12px;
+
+}
+
+
+
+.prod-info {
+
+flex: 1;
+
+}
+
+
+
+.prod-nombre {
+
+font-size: 1rem;
+
+font-weight: 700;
+
+color: var(--text);
+
+margin-bottom: 6px;
+
+line-height: 1.3;
+
+}
+
+
+
+.badges {
+
+display: flex;
+
+flex-wrap: wrap;
+
+gap: 6px;
+
+align-items: center;
+
+}
+
+
+
+.badge {
+
+font-size: 0.75rem;
+
+font-weight: 600;
+
+padding: 3px 9px;
+
+border-radius: 6px;
+
+}
+
+
+
+.badge-cat {
+
+background: #e0ecff;
+
+color: var(--primary-dark);
+
+}
+
+
+
+.badge-marca {
+
+background: #f1f5f9;
+
+color: #475569;
+
+}
+
+
+
+.badge-nota {
+
+background: var(--amber-bg);
+
+color: var(--amber);
+
+}
+
+
+
+.prod-precio {
+
+text-align: right;
+
+white-space: nowrap;
+
+}
+
+
+
+.precio-valor {
+
+font-size: 1.25rem;
+
+font-weight: 800;
+
+color: var(--primary);
+
+}
+
+
+
+.precio-unidad-label {
+
+font-size: 0.75rem;
+
+color: var(--muted);
+
+}
+
+
+
+.presentaciones {
+
+margin-top: 10px;
+
+padding-top: 10px;
+
+border-top: 1px dashed var(--border);
+
+display: flex;
+
+flex-direction: column;
+
+gap: 6px;
+
+}
+
+
+
+.pres-item {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+flex-wrap: wrap;
+
+gap: 6px;
+
+font-size: 0.88rem;
+
+background: #f8fafc;
+
+padding: 6px 10px;
+
+border-radius: 8px;
+
+}
+
+
+
+.pres-left {
+
+font-weight: 600;
+
+color: #334155;
+
+}
+
+
+
+.pres-right {
+
+display: flex;
+
+align-items: center;
+
+gap: 8px;
+
+}
+
+
+
+.pres-precio {
+
+font-weight: 700;
+
+color: var(--text);
+
+}
+
+
+
+.pres-cu {
+
+color: var(--muted);
+
+font-size: 0.8rem;
+
+}
+
+
+
+.badge-ahorro {
+
+background: var(--green-bg);
+
+color: var(--green);
+
+font-size: 0.74rem;
+
+font-weight: 700;
+
+padding: 2px 7px;
+
+border-radius: 6px;
+
+}
+
+
+
+.badge-alerta {
+
+background: var(--amber-bg);
+
+color: var(--amber);
+
+font-size: 0.74rem;
+
+font-weight: 700;
+
+padding: 2px 7px;
+
+border-radius: 6px;
+
+}
+
+
+
+.estado {
+
+text-align: center;
+
+padding: 40px 16px;
+
+color: var(--muted);
+
+font-size: 0.95rem;
+
+}
+
+
+
+/* Botón flotante + Nuevo (FAB) */
+
+.fab-nuevo {
+
+position: fixed;
+
+right: 20px;
+
+bottom: 20px;
+
+z-index: 40;
+
+background: var(--accent);
+
+color: #fff;
+
+border: none;
+
+border-radius: 999px;
+
+padding: 14px 22px;
+
+font-size: 1rem;
+
+font-weight: 800;
+
+letter-spacing: 0.2px;
+
+box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+
+cursor: pointer;
+
+display: flex;
+
+align-items: center;
+
+gap: 6px;
+
+transition: transform 0.15s ease, background 0.15s ease;
+
+}
+
+
+
+.fab-nuevo:hover {
+
+background: var(--accent-dark);
+
+transform: translateY(-2px);
+
+}
+
+
+
+.fab-nuevo:active {
+
+transform: scale(0.96);
+
+}
+
+
+
+/* Modal */
+
+.modal-backdrop {
+
+position: fixed;
+
+inset: 0;
+
+background: rgba(15, 23, 42, 0.55);
+
+display: none;
+
+align-items: center;
+
+justify-content: center;
+
+padding: 16px;
+
+z-index: 50;
+
+}
+
+
+
+.modal-backdrop.open {
+
+display: flex;
+
+}
+
+
+
+.modal {
+
+background: #fff;
+
+width: 100%;
+
+max-width: 420px;
+
+border-radius: 16px;
+
+padding: 20px;
+
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+max-height: 92vh;
+
+overflow-y: auto;
+
+}
+
+
+
+.modal h2 {
+
+font-size: 1.15rem;
+
+margin-bottom: 14px;
+
+}
+
+
+
+.field {
+
+margin-bottom: 12px;
+
+}
+
+
+
+.field label {
+
+display: block;
+
+font-size: 0.82rem;
+
+font-weight: 600;
+
+margin-bottom: 4px;
+
+color: #334155;
+
+}
+
+
+
+.field input,
+
+.field select {
+
+width: 100%;
+
+padding: 10px 12px;
+
+border: 1px solid #cbd5e1;
+
+border-radius: 10px;
+
+font-size: 0.95rem;
+
+}
+
+
+
+.row-2 {
+
+display: grid;
+
+grid-template-columns: 1fr 1fr;
+
+gap: 10px;
+
+}
+
+
+
+.modal-actions {
+
+display: flex;
+
+gap: 8px;
+
+margin-top: 16px;
+
+}
+
+
+
+.btn {
+
+flex: 1;
+
+padding: 11px;
+
+border-radius: 10px;
+
+border: none;
+
+font-weight: 700;
+
+font-size: 0.95rem;
+
+cursor: pointer;
+
+}
+
+
+
+.btn-primary {
+
+background: var(--primary);
+
+color: #fff;
+
+}
+
+
+
+.btn-primary:hover {
+
+background: var(--primary-dark);
+
+}
+
+
+
+.btn-primary:disabled {
+
+opacity: 0.6;
+
+cursor: not-allowed;
+
+}
+
+
+
+.btn-cancel {
+
+background: #e2e8f0;
+
+color: var(--text);
+
+}
+
+
+
+.btn-danger {
+
+background: #fee2e2;
+
+color: var(--danger);
+
+}
+
+
+
+.toast {
+
+position: fixed;
+
+bottom: 84px;
+
+left: 50%;
+
+transform: translateX(-50%);
+
+background: #0f172a;
+
+color: #fff;
+
+padding: 10px 18px;
+
+border-radius: 999px;
+
+font-size: 0.85rem;
+
+font-weight: 600;
+
+display: none;
+
+z-index: 100;
+
+}
+
+
+
+.toast.show {
+
+display: block;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<header>
+
+<div class="header-top">
+
+<h1>Lista de Precios</h1>
+
+</div>
+
+<input
+
+type="search"
+
+id="buscador"
+
+class="search-box"
+
+placeholder="Buscar producto (ej. Pilsen, Leche, Guaraná, Cable)..."
+
+autocomplete="off"
+
+/>
+
+</header>
+
+
+
+<div class="filtros-wrap">
+
+<div id="categorias-container" class="filtros-categorias"></div>
+
+</div>
+
+
+
+<div class="meta-bar">
+
+<span id="contador">Cargando...</span>
+
+<span id="actualizado"></span>
+
+</div>
+
+
+
+<main id="lista-productos">
+
+<div class="estado">Cargando productos...</div>
+
+</main>
+
+
+
+<button type="button" class="fab-nuevo" id="btnNuevo" aria-label="Agregar nuevo producto">
+
++ Nuevo producto
+
+</button>
+
+
+
+<div class="modal-backdrop" id="modalProducto">
+
+<div class="modal">
+
+<h2 id="modalTitulo">Nuevo Producto</h2>
+
+<form id="formProducto">
+
+<input type="hidden" id="prodId" />
+
+<div class="field">
+
+<label for="prodNombre">Nombre del producto</label>
+
+<input type="text" id="prodNombre" required placeholder="Ej. Cerveza Pilsen 630ml" />
+
+</div>
+
+<div class="field">
+
+<label for="prodCategoria">Categoría</label>
+
+<div style="display: flex; gap: 8px;">
+
+<select id="prodCategoria" required style="flex: 1;"></select>
+
+<button
+
+type="button"
+
+id="btnNuevaCategoria"
+
+class="btn"
+
+title="Agregar nueva categoría"
+
+style="flex: 0 0 44px; padding: 0; background: #e0ecff; color: #083aa3; font-size: 1.25rem; line-height: 1;"
+
+>+</button>
+
+</div>
+
+<div id="nuevaCategoriaWrap" style="display: none; gap: 8px; margin-top: 8px;">
+
+<input
+
+type="text"
+
+id="inputNuevaCategoria"
+
+placeholder="Escribe la nueva categoría..."
+
+style="flex: 1;"
+
+/>
+
+<button
+
+type="button"
+
+id="btnAgregarCatOk"
+
+class="btn btn-primary"
+
+style="flex: 0 0 76px; padding: 0; font-size: 0.9rem;"
+
+>Listo</button>
+
+</div>
+
+</div>
+
+<div class="row-2">
+
+<div class="field">
+
+<label for="prodPrecioUnidad">Precio unidad (S/)</label>
+
+<input type="number" id="prodPrecioUnidad" step="0.10" min="0.10" required placeholder="0.00" />
+
+</div>
+
+<div class="field">
+
+<label for="prodPrecioMayor">Precio mayor (S/)</label>
+
+<input type="number" id="prodPrecioMayor" step="0.10" min="0.10" placeholder="Opcional" />
+
+</div>
+
+</div>
+
+<div class="row-2">
+
+<div class="field">
+
+<label for="prodDetalleMayor">Detalle mayor</label>
+
+<input type="text" id="prodDetalleMayor" placeholder="Ej. Caja x12" />
+
+</div>
+
+<div class="field">
+
+<label for="prodCantidadMayor">Unidades x mayor</label>
+
+<input type="number" id="prodCantidadMayor" min="2" step="1" placeholder="Ej. 12" />
+
+</div>
+
+</div>
+
+<div class="modal-actions">
+
+<button type="button" class="btn btn-danger" id="btnEliminar" style="display:none; flex:0.6;">Borrar</button>
+
+<button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
+
+<button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<div class="toast" id="toast"></div>
+
+
+
+<script>
+
+const API_URL = '/api/precios';
+
+const CACHE_KEY = 'bodega_precios_cache_v3';
+
+
+
+let productosAgrupados = [];
+
+let categoriaActiva = 'Todos';
+
+
+
+const $ = (id) => document.getElementById(id);
+
+
+
+function mostrarToast(msg) {
+
+const t = $('toast');
+
+if (!t) return;
+
+t.textContent = msg;
+
+t.classList.add('show');
+
+setTimeout(() => t.classList.remove('show'), 2500);
+
+}
+
+
+
+function normalizar(texto) {
+
+return (texto || '')
+
+.toString()
+
+.normalize('NFD')
+
+.replace(/[\u0300-\u036f]/g, '')
+
+.replace(/["'“”]/g, '')
+
+.toLowerCase()
+
+.trim();
+
+}
+
+
+
+function escapeHtml(str) {
+
+const div = document.createElement('div');
+
+div.textContent = str ?? '';
+
+return div.innerHTML;
+
+}
+
+
+
+function agruparProductos(filas) {
+
+const mapa = new Map();
+
+
+
+filas.forEach((item) => {
+
+const id = item.producto_id;
+
+if (!mapa.has(id)) {
+
+mapa.set(id, {
+
+producto_id: id,
+
+producto: item.producto,
+
+marca: item.marca,
+
+categoria: item.categoria || 'Otros',
+
+nota: item.nota,
+
+actualizado_en: item.actualizado_en,
+
+presentaciones: []
+
+});
+
+}
+
+
+
+const prod = mapa.get(id);
+
+if (item.nota && !prod.nota) prod.nota = item.nota;
+
+if (item.actualizado_en && (!prod.actualizado_en || item.actualizado_en > prod.actualizado_en)) {
+
+prod.actualizado_en = item.actualizado_en;
+
+}
+
+
+
+prod.presentaciones.push({
+
+unidad_medida: item.unidad_medida,
+
+cantidad_equivalente: Number(item.cantidad_equivalente) || 1,
+
+precio: Number(item.precio) || 0,
+
+precio_por_unidad: Number(item.precio_por_unidad) || 0,
+
+nota: item.nota
+
+});
+
+});
+
+
+
+const resultado = Array.from(mapa.values());
+
+
+
+resultado.forEach((p) => {
+
+p.presentaciones.sort((a, b) => a.cantidad_equivalente - b.cantidad_equivalente);
+
+});
+
+
+
+resultado.sort((a, b) => a.producto.localeCompare(b.producto, 'es'));
+
+return resultado;
+
+}
+
+
+
+function actualizarFecha(filas) {
+
+const el = $('actualizado');
+
+if (!el || !filas.length) {
+
+if (el) el.textContent = '';
+
+return;
+
+}
+
+
+
+const fechas = filas
+
+.map((f) => f.actualizado_en)
+
+.filter(Boolean)
+
+.sort();
+
+
+
+if (!fechas.length) {
+
+el.textContent = 'Actualizado';
+
+return;
+
+}
+
+
+
+const fechaObj = new Date(fechas[fechas.length - 1]);
+
+if (isNaN(fechaObj.getTime())) {
+
+el.textContent = 'Actualizado';
+
+return;
+
+}
+
+
+
+el.textContent = 'Act. ' + fechaObj.toLocaleDateString('es-PE', {
+
+day: '2-digit',
+
+month: 'short',
+
+year: 'numeric'
+
+});
+
+}
+
+
+
+function renderizarCategorias() {
+
+const container = $('categorias-container');
+
+const categoriasUnicas = [...new Set(
+
+productosAgrupados
+
+.map((p) => (p.categoria || '').trim())
+
+.filter(Boolean)
+
+)].sort((a, b) => a.localeCompare(b, 'es'));
+
+
+
+if (categoriaActiva !== 'Todos' && !categoriasUnicas.includes(categoriaActiva)) {
+
+categoriaActiva = 'Todos';
+
+}
+
+
+
+const todas = ['Todos', ...categoriasUnicas];
+
+
+
+container.innerHTML = todas.map((cat) => {
+
+const count = cat === 'Todos'
+
+? productosAgrupados.length
+
+: productosAgrupados.filter((p) => p.categoria === cat).length;
+
+
+
+return `
+
+<button
+
+type="button"
+
+class="chip ${cat === categoriaActiva ? 'active' : ''}"
+
+data-cat="${escapeHtml(cat)}"
+
+>
+
+${escapeHtml(cat)} (${count})
+
+</button>
+
+`;
+
+}).join('');
+
+
+
+container.querySelectorAll('.chip').forEach((btn) => {
+
+btn.addEventListener('click', () => {
+
+categoriaActiva = btn.getAttribute('data-cat');
+
+renderizarCategorias();
+
+renderizarProductos();
+
+});
+
+});
+
+
+
+const select = $('prodCategoria');
+
+if (select) {
+
+const valorPrevio = select.value;
+
+const opciones = categoriasUnicas.length ? categoriasUnicas : ['Otros'];
+
+select.innerHTML = opciones.map((cat) => `
+
+<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+
+`).join('');
+
+if (valorPrevio && opciones.includes(valorPrevio)) {
+
+select.value = valorPrevio;
+
+}
+
+}
+
+}
+
+
+
+function renderizarProductos() {
+
+const lista = $('lista-productos');
+
+const contador = $('contador');
+
+const query = normalizar($('buscador').value);
+
+
+
+const filtrados = productosAgrupados.filter((p) => {
+
+const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
+
+if (!coincideCat) return false;
+
+if (!query) return true;
+
+
+
+const textoBuscable = normalizar(
+
+`${p.producto} ${p.marca} ${p.categoria} ${p.nota || ''}`
+
+);
+
+return textoBuscable.includes(query);
+
+});
+
+
+
+contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
+
+
+
+if (!filtrados.length) {
+
+lista.innerHTML = '<div class="estado">No se encontraron productos.</div>';
+
+return;
+
+}
+
+
+
+lista.innerHTML = filtrados.map((p) => {
+
+const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+
+const extras = p.presentaciones.filter((x) => x !== unitaria);
+
+const mostrarMarca = p.marca && normalizar(p.marca) !== 'sin marca';
+
+
+
+const extrasHtml = extras.length ? `
+
+<div class="presentaciones">
+
+${extras.map((ex) => {
+
+const diff = unitaria.precio_por_unidad - ex.precio_por_unidad;
+
+let etiqueta = '';
+
+
+
+if (diff > 0.009) {
+
+const ahorroTotal = diff * ex.cantidad_equivalente;
+
+etiqueta = `<span class="badge-ahorro">Ahorras S/ ${ahorroTotal.toFixed(2)}</span>`;
+
+} else if (diff < -0.009) {
+
+etiqueta = `<span class="badge-alerta">Más caro c/u</span>`;
+
+}
+
+
+
+return `
+
+<div class="pres-item">
+
+<span class="pres-left">${escapeHtml(ex.unidad_medida)}</span>
+
+<div class="pres-right">
+
+<span class="pres-cu">(S/ ${ex.precio_por_unidad.toFixed(2)} c/u)</span>
+
+${etiqueta}
+
+<span class="pres-precio">S/ ${ex.precio.toFixed(2)}</span>
+
+</div>
+
+</div>
+
+`;
+
+}).join('')}
+
+</div>
+
+` : '';
+
+
+
+return `
+
+<article class="card" data-id="${Number(p.producto_id)}">
+
+<div class="card-main">
+
+<div class="prod-info">
+
+<div class="prod-nombre">${escapeHtml(p.producto)}</div>
+
+<div class="badges">
+
+<span class="badge badge-cat">${escapeHtml(p.categoria)}</span>
+
+${mostrarMarca ? `<span class="badge badge-marca">${escapeHtml(p.marca)}</span>` : ''}
+
+${p.nota ? `<span class="badge badge-nota">${escapeHtml(p.nota)}</span>` : ''}
+
+</div>
+
+</div>
+
+<div class="prod-precio">
+
+<div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
+
+<div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+
+</div>
+
+</div>
+
+${extrasHtml}
+
+</article>
+
+`;
+
+}).join('');
+
+
+
+lista.querySelectorAll('.card').forEach((card) => {
+
+card.addEventListener('click', () => {
+
+const id = Number(card.getAttribute('data-id'));
+
+abrirEdicion(id);
+
+});
+
+});
+
+}
+
+
+
+function abrirModalNuevo() {
+
+$('modalTitulo').textContent = 'Nuevo Producto';
+
+$('formProducto').reset();
+
+$('prodId').value = '';
+
+$('btnEliminar').style.display = 'none';
+
+$('modalProducto').classList.add('open');
+
+}
+
+
+
+function toggleNuevaCategoria() {
+
+const wrap = $('nuevaCategoriaWrap');
+
+const input = $('inputNuevaCategoria');
+
+const abierto = wrap.style.display === 'flex';
+
+
+
+if (abierto) {
+
+wrap.style.display = 'none';
+
+input.value = '';
+
+} else {
+
+wrap.style.display = 'flex';
+
+input.focus();
+
+}
+
+}
+
+
+
+function confirmarNuevaCategoria() {
+
+const input = $('inputNuevaCategoria');
+
+const nombre = input.value.trim();
+
+if (!nombre) {
+
+mostrarToast('Escribe un nombre para la categoría');
+
+return;
+
+}
+
+
+
+const select = $('prodCategoria');
+
+const existe = Array.from(select.options).find(
+
+(opt) => normalizar(opt.value) === normalizar(nombre)
+
+);
+
+
+
+if (existe) {
+
+select.value = existe.value;
+
+mostrarToast(`Ya existe "${existe.value}"`);
+
+} else {
+
+const opt = document.createElement('option');
+
+opt.value = nombre;
+
+opt.textContent = nombre;
+
+select.appendChild(opt);
+
+select.value = nombre;
+
+mostrarToast(`Categoría "${nombre}" seleccionada`);
+
+}
+
+
+
+input.value = '';
+
+$('nuevaCategoriaWrap').style.display = 'none';
+
+}
+
+
+
+function abrirEdicion(id) {
+
+const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
+
+if (!p) return;
+
+const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+
+const mayor = p.presentaciones.find((x) => x !== unitaria) || null;
+
+
+
+$('modalTitulo').textContent = 'Editar Producto';
+
+$('prodId').value = p.producto_id;
+
+$('prodNombre').value = p.producto;
+
+$('prodCategoria').value = p.categoria;
+
+$('prodPrecioUnidad').value = unitaria ? Number(unitaria.precio).toFixed(2) : '';
+
+$('prodPrecioMayor').value = mayor ? Number(mayor.precio).toFixed(2) : '';
+
+$('prodDetalleMayor').value = mayor ? mayor.unidad_medida : '';
+
+$('prodCantidadMayor').value = mayor ? mayor.cantidad_equivalente : '';
+
+$('btnEliminar').style.display = 'block';
+
+$('modalProducto').classList.add('open');
+
+}
+
+
+
+function aplicarDatos(filas) {
+
+productosAgrupados = agruparProductos(filas);
+
+actualizarFecha(filas);
+
+renderizarCategorias();
+
+renderizarProductos();
+
+}
+
+
+
+async function cargarPrecios() {
+
+try {
+
+const cache = localStorage.getItem(CACHE_KEY);
+
+if (cache) {
+
+const filasCache = JSON.parse(cache);
+
+if (Array.isArray(filasCache) && filasCache.length) {
+
+aplicarDatos(filasCache);
+
+}
+
+}
+
+} catch (e) {
+
+console.warn('Error leyendo caché:', e);
+
+}
+
+
+
+try {
+
+const res = await fetch(API_URL, { cache: 'no-store' });
+
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+const data = await res.json();
+
+if (!Array.isArray(data)) throw new Error('Formato inesperado');
+
+
+
+localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+
+aplicarDatos(data);
+
+} catch (err) {
+
+console.error('Error cargando /api/precios:', err);
+
+if (!productosAgrupados.length) {
+
+$('lista-productos').innerHTML =
+
+'<div class="estado">No se pudo cargar la lista de precios. Revisa tu conexión.</div>';
+
+$('contador').textContent = '0 productos';
+
+}
+
+}
+
+}
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+
+$('buscador').addEventListener('input', renderizarProductos);
+
+$('btnNuevo').addEventListener('click', abrirModalNuevo);
+
+$('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
+
+$('btnNuevaCategoria').addEventListener('click', toggleNuevaCategoria);
+
+$('btnAgregarCatOk').addEventListener('click', confirmarNuevaCategoria);
+
+$('inputNuevaCategoria').addEventListener('keydown', (e) => {
+
+if (e.key === 'Enter') {
+
+e.preventDefault();
+
+confirmarNuevaCategoria();
+
+}
+
+});
+
+
+$('modalProducto').addEventListener('click', (e) => {
+
+if (e.target === $('modalProducto')) {
+
+$('modalProducto').classList.remove('open');
+
+}
+
+});
+
+
+
+$('formProducto').addEventListener('submit', async (e) => {
+
+e.preventDefault();
+
+const btn = $('btnGuardar');
+
+btn.disabled = true;
+
+btn.textContent = 'Guardando...';
+
+
+
+const id = $('prodId').value ? Number($('prodId').value) : null;
+
+const payload = {
+
+id,
+
+nombre: $('prodNombre').value.trim(),
+
+categoria: $('prodCategoria').value,
+
+precio_unidad: Number($('prodPrecioUnidad').value),
+
+precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
+
+detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
+
+cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
+
+};
+
+
+
+try {
+
+const res = await fetch(API_URL, {
+
+method: id ? 'PUT' : 'POST',
+
+headers: { 'Content-Type': 'application/json' },
+
+body: JSON.stringify(payload)
+
+});
+
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+
+
+$('modalProducto').classList.remove('open');
+
+mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
+
+await cargarPrecios();
+
+} catch (err) {
+
+console.error('Error al guardar:', err);
+
+mostrarToast('Error al guardar en Neon');
+
+} finally {
+
+btn.disabled = false;
+
+btn.textContent = 'Guardar';
+
+}
+
+});
+
+
+
+$('btnEliminar').addEventListener('click', async () => {
+
+const id = $('prodId').value;
+
+if (!id || !confirm('¿Eliminar este producto?')) return;
+
+try {
+
+const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+$('modalProducto').classList.remove('open');
+
+mostrarToast('Producto eliminado');
+
+await cargarPrecios();
+
+} catch (err) {
+
+console.error('Error al eliminar:', err);
+
+mostrarToast('No se pudo eliminar');
+
+}
+
+});
+
+
+
+cargarPrecios();
+
+});
+
+</script>
+
+</body>
+
+</html>
+
+
+
+esta bien asi
+
+Sí, toda la lógica de nueva categoría (btnNuevaCategoria, nuevaCategoriaWrap, toggleNuevaCategoria, confirmarNuevaCategoria y los eventos en DOMContentLoaded) está bien integrada y sin errores de sintaxis en el JavaScript.
+
+Solo haz estos 2 ajustes pequeños antes de hacer commit en main:
+
+En la línea 26 del CSS: sigue diciendo - { — cámbialo por * { para que se apliquen bien los márgenes, el box-sizing y la fuente en toda la página.
+
+En abrirModalNuevo() (opcional pero recomendado): agrega esta línea para que el campo de nueva categoría siempre arranque cerrado cada vez que abras el modal:
+
+JavaScript
+$('nuevaCategoriaWrap').style.display = 'none';
+Con eso ya puedes hacer Commit changes en GitHub (main), esperar el deploy en Cloudflare Pages y recargar [https://preciosbodega.pages.dev](https://preciosbodega.pages.dev) con Ctrl + F5.
+
+function abrirModalNuevo() {
+
+$('modalTitulo').textContent = 'Nuevo Producto';
+
+$('formProducto').reset();
+
+$('prodId').value = '';
+
+$('btnEliminar').style.display = 'none';
+
+$('modalProducto').classList.add('open');
+
+}
+
+
+
+en que parte lo agrego
+
+Agrégalo justo antes de la última línea ($('modalProducto').classList.add('open');), así:
+
+JavaScript
+    function abrirModalNuevo() {
+      $('modalTitulo').textContent = 'Nuevo Producto';
+      $('formProducto').reset();
+      $('prodId').value = '';
+      $('btnEliminar').style.display = 'none';
+      $('nuevaCategoriaWrap').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+Con eso, cada vez que abras el modal para crear un producto nuevo, el campo de texto para agregar categoría aparecerá oculto hasta que toques el botón +.
+
+https://preciosbodega.pages.dev/ que cosas mas mejoraria
+
+Como ya dejaste andando el CRUD completo con Neon PostgreSQL, Cloudflare Pages, el botón flotante + Nuevo producto y la creación de nuevas categorías, lo que más le sumaría valor real en el día a día de la bodega (sobre todo cuando atiende tu mamá sola) se divide en 3 niveles de prioridad:
+
+1. Mejoras prácticas para atender más rápido (Mayor impacto)
+Calculadora rápida de venta y vuelto (mini carrito): permitir tocar un botón + en cada tarjeta para ir sumando lo que pide el cliente (ej. 2 Pilsen + 1 Leche + 1 Pan), ver el total en Soles, poner con qué billete paga (S/ 20, S/ 50, S/ 100) y mostrar el vuelto exacto. Así no necesitas abrir la calculadora del celular mientras atiendes.
+
+Mostrar y editar Marca y Nota en el modal: tu base de datos en Neon (vista_precios_bodega) ya tiene las columnas marca y nota, y tu backend (precios.js) ya las recibe en POST y PUT. Agregar esos dos campos al modal te deja anotar cosas clave como "Traer envase", "Solo efectivo" o "Precio sujeto a cambio" directo desde el celular.
+
+Filtro rápido de "Más vendidos" o Favoritos (★): poder marcar con una estrella los 8–10 productos que más salen (pan, huevos, gaseosa, cerveza, leche) para tenerlos siempre arriba al abrir la página sin tener que buscarlos.
+
+2. Mejoras de usabilidad y mantenimiento
+Botón para ordenar la lista: un selector pequeño en meta-bar para alternar entre A → Z, Menor a mayor precio y Actualizados recientemente.
+
+Advertencia antes de sobrescribir o duplicar: como tu tabla producto tiene la restricción UNIQUE en nombre, mostrar un aviso en tiempo real debajo del campo Nombre si ya estás escribiendo un producto que existe (y ofrecer un botón "Editar existente").
+
+Soporte offline real (PWA): ya tienes <meta name="theme-color"> y caché en localStorage. Agregando un manifest.json y un Service Worker mínimo, tu mamá podrá instalarla como app en la pantalla de inicio del celular y consultar precios aunque se corte el internet un momento.
+
+3. Detalles visuales y de consistencia
+Corregir el - { del CSS por * { (línea 26 de tu index.html) para que el box-sizing: border-box y los márgenes funcionen bien en todos los celulares.
+
+Eliminar precios al mayor accidentalmente vacíos: en el modal, si llenas Precio mayor pero dejas Unidades x mayor vacío, que no se envíe null sin avisar (o que calcule automático el ahorro apenas escribas ambos valores).
+
+Si quieres, el siguiente paso más útil es agregar la calculadora de total y vuelto (mini carrito) o los campos Marca y Nota en el modal. ¿Con cuál te gustaría empezar?
+
+https://preciosbodega.pages.dev/
+
+
+
+dame en imagene una interfaz mejorada
+
+Aquí tienes una propuesta visual de cómo se vería tu app preciosbodega.pages.dev mejorada, manteniendo tus colores actuales y sumando el botón de favoritos (☆), el botón + para ir agregando al carrito rápido y la barra inferior con el total y vuelto:
+
+Full-bleed, edge-to-edge flat 2D mobile UI design screenshot of an improved modern mobile web app for a Peruvian bodega price list called 'Lista de Precios', filling 100% of the canvas from top to bottom with zero external background, border, mockup frame, device bezel, or perspective tilt.
+
+Top Area:
+- Integrated mobile status bar at the very top edge on royal blue: 12:30, Wi-Fi, cell signal, battery icon.
+- Vibrant royal blue header (#0b4fd6) extending edge-to-edge:
+  * Title 'Lista de Precios' in bold white typography with a tiny grocery store/bodega icon.
+  * White rounded search bar with a gray search icon and placeholder text 'Buscar producto...' spanning nearly the full width.
+  * Small clear web navigation / action icons: menu or user icon on the top right.
+
+Categories Section:
+- Sub-header title 'Categorías' in dark slate gray.
+- Horizontally scrollable row of rounded pill chips cleanly positioned over light gray background (#f1f5f9):
+  * 'Todos (38)' in vibrant royal blue (#0b4fd6) with white text (active state).
+  * 'Bebidas (15)' with white background, subtle border, dark text.
+  * 'Abarrotes (8)' with white background, subtle border, dark text.
+  * 'Lácteos (2)' with white background, subtle border, dark text.
+  * 'Limpieza (6)' with white background, subtle border, dark text.
+  * 'Otros (7)' with white background, subtle border, dark text (slightly cut off on right showing scrollability).
+
+Main Content Feed (on clean light gray background #f1f5f9):
+- Subtitle: '38 productos encontrados' in muted text.
+- Product cards (crisp white rounded cards, drop shadow, high contrast):
+  * Card 1:
+    - Product: 'Cerveza Pilsen 630ml' (bold dark text)
+    - Category: 'Bebidas'
+    - Price: 'S/ 7.00' in large bold royal blue (#0b4fd6)
+    - Wholesale green badge: 'Caja x12 (S/ 6.50 c/u) • Ahorras S/ 6.00'
+    - Icons: star favorite icon (hollow or filled) on top right, subtle blue '+' button on bottom right.
+  * Card 2:
+    - Product: 'Leche Gloria Azul 400g'
+    - Category: 'Lácteos'
+    - Price: 'S/ 4.50' in large bold royal blue
+    - Yellow warning badge: 'Más caro c/u'
+    - Wholesale sub-row: 'Six pack S/ 4.20 c/u'
+    - Icons: star icon, '+' button.
+  * Card 3:
+    - Product: 'Arroz Costeño Extra 1kg'
+    - Category: 'Abarrotes'
+    - Price: 'S/ 4.80' in bold royal blue
+    - Green badge / wholesale info: 'Fardo x10 (S/ 4.50 c/u)'
+    - Icons: star icon, '+' button.
+  * Card 4:
+    - Product: 'Aceite Primor Premium 1L'
+    - Category: 'Abarrotes'
+    - Price: 'S/ 9.50' in bold royal blue
+    - Wholesale text: 'Caja x12 (S/ 9.00 c/u)'
+    - Icons: star icon, '+' button.
+  * Card 5:
+    - Product: 'Gaseosa Inca Kola 1.5L'
+    - Category: 'Bebidas'
+    - Price: 'S/ 5.50' in bold royal blue
+    - Wholesale text: 'Paquete x6 (S/ 5.20 c/u)'
+    - Icons: star icon, '+' button.
+  * Card 6:
+    - Product: 'Detergente Bolívar Flores 800g'
+    - Category: 'Limpieza'
+    - Price: 'S/ 6.80' in bold royal blue
+    - Icons: star icon, '+' button.
+
+Floating Action Button (Bottom Right):
+- Floating emerald green pill button (+ #10b981) reading '+ Nuevo producto' with a small '+' icon, hovering just above the bottom bar.
+
+Sticky Bottom Bar (Navy #0f172a):
+- Full-bleed sticky bar at the very bottom edge:
+  - Left: Shopping cart icon with 'Carrito: 2 items • Total S/ 14.00' in crisp white text.
+  - Right: 'Ver / Vuelto →' in white or accent link style.
+
+Design parameters:
+- Exact Spanish text.
+- Full screen smartphone UI screenshot, 100% full frame edge-to-edge, zero device framing, zero margins outside the UI.
+- Clean light gray background (#f1f5f9), royal blue header (#0b4fd6). Modern typography, high contrast, easy to read., AI generated, generada por IA
+quiero que le agregues el nombre de la marca
+
+In-place edit of <IMAGE_0> to insert a 'Marca' (Brand name) input field inside the 'Editar Producto' modal, while preserving the exact framing, padding, and vertical margins of the original image so the top title is fully visible and not cropped.
+
+Modifications:
+- Keep the exact modal card size, vertical positioning, and container framing from <IMAGE_0>. Do NOT crop or push the title 'Editar Producto' near the top edge; ensure there is the same white space/padding above 'Editar Producto' as in <IMAGE_0>.
+- Between 'Nombre del producto' and 'Categoría', add the 'Marca' field:
+  * Label: 'Marca' in small, dark navy bold text (#334155 / #0f172a), matching 'Nombre del producto'.
+  * Input box: rounded white field identical to 'Nombre del producto' with placeholder text 'Ej. Lobos, Costeño, Sin marca' in light gray.
+- Below it, 'Categoría' with the select dropdown 'Abarrotes' and the blue '+' button remains exactly as in <IMAGE_0>.
+- Then the two rows:
+  * 'Precio unidad (S/)' with '1.50' and 'Precio mayor (S/)' with 'Opcional'.
+  * 'Detalle mayor' with 'Ej. Caja x12' and 'Unidades x mayor' with 'Ej. 12'.
+- Bottom action buttons:
+  * 'Borrar' in red text on light red button on the left.
+  * 'Cancelar' in dark navy text on light gray button in the center.
+  * 'Guardar' in white text on blue button on the right.
+
+The overall layout, fonts, rounded corners, button styles, subtle background blur and 'g' letter on the left background peek must match <IMAGE_0> precisely, with all text fully visible and properly spaced within the modal., AI generated, generada por IA
+agregalo y haz las mejoras en el index
+
+Aquí tienes tu index.html completo, limpio y listo para copiar y pegar en tu repositorio vilchezr98/precios-bodega (rama main).
+
+Qué se agregó y corrigió:
+
+Campo Marca en el modal (para crear y editar productos, como en la imagen anterior; si lo dejas vacío, el backend lo guarda como Sin marca).
+
+Campo Nota en el modal (opcional, para anotaciones como "Traer envase" o "Solo efectivo").
+
+Error de CSS corregido: ya tiene * { en lugar de - {.
+
+Botón + para agregar nueva categoría dentro del mismo modal, y limpieza automática al abrir Nuevo Producto.
+
+Carrito rápido / Calculadora de vuelto: cada tarjeta tiene un botón + para ir sumando productos, una barra oscura abajo con el total en soles y un modal para calcular el vuelto con billetes rápidos (S/ 10, S/ 20, S/ 50, S/ 100) o monto exacto.
+
+Favoritos (☆): puedes marcar productos estrella para tenerlos siempre arriba al abrir la app (se guardan en el celular con localStorage).
+
+Aviso claro al guardar: si intentas crear un producto duplicado (producto_nombre_key), te avisa "Ese producto ya existe en la BD".
+
+HTML
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -69,141 +2154,57 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
-    /* Sección de Bloques de Categorías */
-    .bloques-wrap {
+    .filtros-wrap {
       max-width: 1100px;
-      margin: 16px auto 0;
+      margin: 14px auto 0;
       padding: 0 16px;
     }
 
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .section-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .bloques-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .bloques-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .bloque-card {
-      background: var(--card);
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 12px;
-      cursor: pointer;
+    .filtros-categorias {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 118px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      text-align: left;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
     }
 
-    .bloque-card:active {
-      transform: scale(0.97);
+    .filtros-categorias::-webkit-scrollbar {
+      display: none;
     }
 
-    .bloque-card.active {
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(11, 79, 214, 0.18);
-    }
-
-    .bloque-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .bloque-pill {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 8px;
+    .chip {
+      background: #fff;
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
       border-radius: 999px;
-      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
-    .bloque-icon {
-      font-size: 1.65rem;
-      line-height: 1;
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
-    .bloque-nombre {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 2px;
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
-
-    .bloque-desc {
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Variantes de color pastel estilo catálogo */
-    .bloque-todos { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
-    .bloque-todos .bloque-pill { background: var(--primary); }
-
-    .bloque-abarrotes { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
-    .bloque-abarrotes .bloque-pill { background: #16a34a; }
-
-    .bloque-bebidas { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); }
-    .bloque-bebidas .bloque-pill { background: #0284c7; }
-
-    .bloque-lacteos { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); }
-    .bloque-lacteos .bloque-pill { background: #ca8a04; }
-
-    .bloque-limpieza { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
-    .bloque-limpieza .bloque-pill { background: #0d9488; }
-
-    .bloque-golosinas { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
-    .bloque-golosinas .bloque-pill { background: #dc2626; }
-
-    .bloque-repuestos { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
-    .bloque-repuestos .bloque-pill { background: #ea580c; }
-
-    .bloque-otros { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); }
-    .bloque-otros .bloque-pill { background: #7e22ce; }
 
     .meta-bar {
       max-width: 1100px;
-      margin: 18px auto 10px;
+      margin: 8px auto 12px;
       padding: 0 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.85rem;
       color: var(--muted);
-    }
-
-    .meta-bar-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--text);
     }
 
     main {
@@ -675,20 +2676,1788 @@
 
   <header>
     <div class="header-top">
-      <h1>🏪 Lista de Precios</h1>
+      <h1>Lista de Precios</h1>
     </div>
     <input
       type="search"
       id="buscador"
       class="search-box"
-      placeholder="Buscar producto, marca o categoría..."
+      placeholder="Buscar producto o marca (ej. Pilsen, Gloria, Cable)..."
       autocomplete="off"
     />
   </header>
 
+  <div class="filtros-wrap">
+    <div id="categorias-container" class="filtros-categorias"></div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="contador">Cargando...</span>
+    <span id="actualizado"></span>
+  </div>
+
+  <main id="lista-productos">
+    <div class="estado">Cargando productos...</div>
+  </main>
+
+  <button type="button" class="fab-nuevo" id="btnNuevo" aria-label="Agregar nuevo producto">
+    + Nuevo producto
+  </button>
+
+  <div class="cart-bar" id="cartBar">
+    <span class="cart-bar-left" id="cartSummary">🛒 Carrito: 0 items • Total S/ 0.00</span>
+    <span class="cart-bar-right">Ver / Vuelto →</span>
+  </div>
+
+  <!-- Modal Producto -->
+  <div class="modal-backdrop" id="modalProducto">
+    <div class="modal">
+      <h2 id="modalTitulo">Nuevo Producto</h2>
+      <form id="formProducto">
+        <input type="hidden" id="prodId" />
+        <div class="field">
+          <label for="prodNombre">Nombre del producto</label>
+          <input type="text" id="prodNombre" required placeholder="Ej. Sal Marina" />
+        </div>
+        <div class="field">
+          <label for="prodMarca">Marca</label>
+          <input type="text" id="prodMarca" placeholder="Ej. Lobos, Costeño, Sin marca" />
+        </div>
+        <div class="field">
+          <label for="prodCategoria">Categoría</label>
+          <div style="display: flex; gap: 8px;">
+            <select id="prodCategoria" required style="flex: 1;"></select>
+            <button
+              type="button"
+              id="btnNuevaCategoria"
+              class="btn"
+              title="Agregar nueva categoría"
+              style="flex: 0 0 44px; padding: 0; background: #e0ecff; color: #083aa3; font-size: 1.25rem; line-height: 1;"
+            >+</button>
+          </div>
+          <div id="nuevaCategoriaWrap" style="display: none; gap: 8px; margin-top: 8px;">
+            <input
+              type="text"
+              id="inputNuevaCategoria"
+              placeholder="Escribe la nueva categoría..."
+              style="flex: 1;"
+            />
+            <button
+              type="button"
+              id="btnAgregarCatOk"
+              class="btn btn-primary"
+              style="flex: 0 0 76px; padding: 0; font-size: 0.9rem;"
+            >Listo</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodPrecioUnidad">Precio unidad (S/)</label>
+            <input type="number" id="prodPrecioUnidad" step="0.10" min="0.10" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="prodPrecioMayor">Precio mayor (S/)</label>
+            <input type="number" id="prodPrecioMayor" step="0.10" min="0.10" placeholder="Opcional" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="prodDetalleMayor">Detalle mayor</label>
+            <input type="text" id="prodDetalleMayor" placeholder="Ej. Caja x12" />
+          </div>
+          <div class="field">
+            <label for="prodCantidadMayor">Unidades x mayor</label>
+            <input type="number" id="prodCantidadMayor" min="2" step="1" placeholder="Ej. 12" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="prodNota">Nota (opcional)</label>
+          <input type="text" id="prodNota" placeholder="Ej. Traer envase, solo efectivo" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="btnEliminar" style="display:none; flex:0.6;">Borrar</button>
+          <button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Carrito / Vuelto -->
+  <div class="modal-backdrop" id="modalCarrito">
+    <div class="modal">
+      <h2>Carrito rápido y vuelto</h2>
+      <div class="cart-list" id="cartList"></div>
+      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; margin-bottom:8px;">
+        <span>Total a cobrar:</span>
+        <span id="cartTotalModal">S/ 0.00</span>
+      </div>
+      <div class="vuelto-box">
+        <label for="inputPagaCon" style="font-size:0.82rem; font-weight:600; color:#334155;">¿Con cuánto paga el cliente? (S/)</label>
+        <input type="number" id="inputPagaCon" step="0.10" min="0" placeholder="Ej. 20.00" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px; font-size:1rem;" />
+        <div class="billetes-row">
+          <button type="button" class="billete-btn" data-val="10">S/ 10</button>
+          <button type="button" class="billete-btn" data-val="20">S/ 20</button>
+          <button type="button" class="billete-btn" data-val="50">S/ 50</button>
+          <button type="button" class="billete-btn" data-val="100">S/ 100</button>
+        </div>
+        <div class="vuelto-resultado" id="vueltoResultado"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="btnVaciarCarrito" style="flex:0.7;">Vaciar</button>
+        <button type="button" class="btn btn-primary" id="btnCerrarCarrito">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = '/api/precios';
+    const CACHE_KEY = 'bodega_precios_cache_v3';
+    const FAVS_KEY = 'bodega_favoritos_v1';
+
+    let productosAgrupados = [];
+    let categoriaActiva = 'Todos';
+    let carrito = new Map();
+    let favoritos = new Set(JSON.parse(localStorage.getItem(FAVS_KEY) || '[]'));
+
+    const $ = (id) => document.getElementById(id);
+
+    function mostrarToast(msg) {
+      const t = $('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function normalizar(texto) {
+      return (texto || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/["'“”]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function toggleFavorito(id, event) {
+      event.stopPropagation();
+      if (favoritos.has(id)) {
+        favoritos.delete(id);
+      } else {
+        favoritos.add(id);
+      }
+      localStorage.setItem(FAVS_KEY, JSON.stringify([...favoritos]));
+      renderizarProductos();
+    }
+
+    function agregarAlCarrito(id, event) {
+      event.stopPropagation();
+      const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
+      if (!p) return;
+      const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+      if (carrito.has(id)) {
+        carrito.get(id).qty += 1;
+      } else {
+        carrito.set(id, {
+          id,
+          nombre: p.producto,
+          precio: Number(unitaria.precio),
+          qty: 1
+        });
+      }
+      actualizarBarraCarrito();
+      mostrarToast(`+1 ${p.producto}`);
+    }
+
+    function cambiarQtyCarrito(id, delta) {
+      const item = carrito.get(id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) carrito.delete(id);
+      actualizarBarraCarrito();
+      renderizarModalCarrito();
+    }
+
+    function obtenerTotalCarrito() {
+      let total = 0;
+      let count = 0;
+      carrito.forEach((item) => {
+        total += item.precio * item.qty;
+        count += item.qty;
+      });
+      return { total, count };
+    }
+
+    function actualizarBarraCarrito() {
+      const { total, count } = obtenerTotalCarrito();
+      const bar = $('cartBar');
+      if (count > 0) {
+        bar.classList.add('open');
+        document.body.classList.add('con-carrito');
+        $('cartSummary').textContent = `🛒 Carrito: ${count} ${count === 1 ? 'item' : 'items'} • Total S/ ${total.toFixed(2)}`;
+      } else {
+        bar.classList.remove('open');
+        document.body.classList.remove('con-carrito');
+      }
+    }
+
+    function calcularVuelto() {
+      const { total } = obtenerTotalCarrito();
+      const paga = parseFloat($('inputPagaCon').value);
+      const resEl = $('vueltoResultado');
+      if (isNaN(paga) || paga <= 0) {
+        resEl.textContent = '';
+        return;
+      }
+      const diff = paga - total;
+      if (diff < 0) {
+        resEl.textContent = `Falta: S/ ${Math.abs(diff).toFixed(2)}`;
+        resEl.classList.add('falta');
+      } else {
+        resEl.textContent = `Vuelto: S/ ${diff.toFixed(2)}`;
+        resEl.classList.remove('falta');
+      }
+    }
+
+    function renderizarModalCarrito() {
+      const { total } = obtenerTotalCarrito();
+      $('cartTotalModal').textContent = `S/ ${total.toFixed(2)}`;
+      const list = $('cartList');
+      if (!carrito.size) {
+        list.innerHTML = '<div style="text-align:center; color:#64748b; padding:12px;">El carrito está vacío.</div>';
+        $('vueltoResultado').textContent = '';
+        return;
+      }
+      list.innerHTML = [...carrito.values()].map((item) => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div style="font-weight:700;">${escapeHtml(item.nombre)}</div>
+            <div style="color:#64748b; font-size:0.8rem;">S/ ${item.precio.toFixed(2)} c/u • Subtotal: S/ ${(item.precio * item.qty).toFixed(2)}</div>
+          </div>
+          <div class="cart-item-qty">
+            <button type="button" class="qty-btn" data-id="${item.id}" data-delta="-1">−</button>
+            <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
+            <button type="button" class="qty-btn" data-id="${item.id}" data-delta="1">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.qty-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cambiarQtyCarrito(Number(btn.getAttribute('data-id')), Number(btn.getAttribute('data-delta')));
+        });
+      });
+
+      calcularVuelto();
+    }
+
+    function agruparProductos(filas) {
+      const mapa = new Map();
+
+      filas.forEach((item) => {
+        const id = item.producto_id;
+        if (!mapa.has(id)) {
+          mapa.set(id, {
+            producto_id: id,
+            producto: item.producto,
+            marca: item.marca,
+            categoria: item.categoria || 'Otros',
+            nota: item.nota,
+            actualizado_en: item.actualizado_en,
+            presentaciones: []
+          });
+        }
+
+        const prod = mapa.get(id);
+        if (item.nota && !prod.nota) prod.nota = item.nota;
+        if (item.actualizado_en && (!prod.actualizado_en || item.actualizado_en > prod.actualizado_en)) {
+          prod.actualizado_en = item.actualizado_en;
+        }
+
+        prod.presentaciones.push({
+          unidad_medida: item.unidad_medida,
+          cantidad_equivalente: Number(item.cantidad_equivalente) || 1,
+          precio: Number(item.precio) || 0,
+          precio_por_unidad: Number(item.precio_por_unidad) || 0,
+          nota: item.nota
+        });
+      });
+
+      const resultado = Array.from(mapa.values());
+
+      resultado.forEach((p) => {
+        p.presentaciones.sort((a, b) => a.cantidad_equivalente - b.cantidad_equivalente);
+      });
+
+      resultado.sort((a, b) => a.producto.localeCompare(b.producto, 'es'));
+      return resultado;
+    }
+
+    function actualizarFecha(filas) {
+      const el = $('actualizado');
+      if (!el || !filas.length) {
+        if (el) el.textContent = '';
+        return;
+      }
+
+      const fechas = filas
+        .map((f) => f.actualizado_en)
+        .filter(Boolean)
+        .sort();
+
+      if (!fechas.length) {
+        el.textContent = 'Actualizado';
+        return;
+      }
+
+      const fechaObj = new Date(fechas[fechas.length - 1]);
+      if (isNaN(fechaObj.getTime())) {
+        el.textContent = 'Actualizado';
+        return;
+      }
+
+      el.textContent = 'Act. ' + fechaObj.toLocaleDateString('es-PE', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function renderizarCategorias() {
+      const container = $('categorias-container');
+      const categoriasUnicas = [...new Set(
+        productosAgrupados
+          .map((p) => (p.categoria || '').trim())
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, 'es'));
+
+      if (categoriaActiva !== 'Todos' && !categoriasUnicas.includes(categoriaActiva)) {
+        categoriaActiva = 'Todos';
+      }
+
+      const todas = ['Todos', ...categoriasUnicas];
+
+      container.innerHTML = todas.map((cat) => {
+        const count = cat === 'Todos'
+          ? productosAgrupados.length
+          : productosAgrupados.filter((p) => p.categoria === cat).length;
+
+        return `
+          <button
+            type="button"
+            class="chip ${cat === categoriaActiva ? 'active' : ''}"
+            data-cat="${escapeHtml(cat)}"
+          >
+            ${escapeHtml(cat)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          categoriaActiva = btn.getAttribute('data-cat');
+          renderizarCategorias();
+          renderizarProductos();
+        });
+      });
+
+      const select = $('prodCategoria');
+      if (select) {
+        const valorPrevio = select.value;
+        const opciones = categoriasUnicas.length ? categoriasUnicas : ['Otros'];
+        select.innerHTML = opciones.map((cat) => `
+          <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+        `).join('');
+        if (valorPrevio && opciones.includes(valorPrevio)) {
+          select.value = valorPrevio;
+        }
+      }
+    }
+
+    function renderizarProductos() {
+      const lista = $('lista-productos');
+      const contador = $('contador');
+      const query = normalizar($('buscador').value);
+
+      const filtrados = productosAgrupados.filter((p) => {
+        const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
+        if (!coincideCat) return false;
+        if (!query) return true;
+
+        const textoBuscable = normalizar(
+          `${p.producto} ${p.marca} ${p.categoria} ${p.nota || ''}`
+        );
+        return textoBuscable.includes(query);
+      });
+
+      filtrados.sort((a, b) => {
+        const favA = favoritos.has(Number(a.producto_id)) ? 1 : 0;
+        const favB = favoritos.has(Number(b.producto_id)) ? 1 : 0;
+        if (favA !== favB) return favB - favA;
+        return a.producto.localeCompare(b.producto, 'es');
+      });
+
+      contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'producto' : 'productos'}`;
+
+      if (!filtrados.length) {
+        lista.innerHTML = '<div class="estado">No se encontraron productos.</div>';
+        return;
+      }
+
+      lista.innerHTML = filtrados.map((p) => {
+        const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+        const extras = p.presentaciones.filter((x) => x !== unitaria);
+        const mostrarMarca = p.marca && normalizar(p.marca) !== 'sin marca';
+        const esFav = favoritos.has(Number(p.producto_id));
+
+        const extrasHtml = extras.length ? `
+          <div class="presentaciones">
+            ${extras.map((ex) => {
+              const diff = unitaria.precio_por_unidad - ex.precio_por_unidad;
+              let etiqueta = '';
+
+              if (diff > 0.009) {
+                const ahorroTotal = diff * ex.cantidad_equivalente;
+                etiqueta = `<span class="badge-ahorro">Ahorras S/ ${ahorroTotal.toFixed(2)}</span>`;
+              } else if (diff < -0.009) {
+                etiqueta = `<span class="badge-alerta">Más caro c/u</span>`;
+              }
+
+              return `
+                <div class="pres-item">
+                  <span class="pres-left">${escapeHtml(ex.unidad_medida)}</span>
+                  <div class="pres-right">
+                    <span class="pres-cu">(S/ ${ex.precio_por_unidad.toFixed(2)} c/u)</span>
+                    ${etiqueta}
+                    <span class="pres-precio">S/ ${ex.precio.toFixed(2)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="card" data-id="${Number(p.producto_id)}">
+            <div class="card-main">
+              <div class="prod-info">
+                <div class="prod-nombre-row">
+                  <button type="button" class="btn-star ${esFav ? 'fav' : ''}" data-fav="${Number(p.producto_id)}" title="Favorito">${esFav ? '★' : '☆'}</button>
+                  <div class="prod-nombre">${escapeHtml(p.producto)}</div>
+                </div>
+                <div class="badges">
+                  <span class="badge badge-cat">${escapeHtml(p.categoria)}</span>
+                  ${mostrarMarca ? `<span class="badge badge-marca">${escapeHtml(p.marca)}</span>` : ''}
+                  ${p.nota ? `<span class="badge badge-nota">${escapeHtml(p.nota)}</span>` : ''}
+                </div>
+              </div>
+              <div class="prod-right">
+                <div class="prod-precio">
+                  <div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
+                  <div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+                </div>
+                <button type="button" class="btn-add-cart" data-add="${Number(p.producto_id)}" title="Agregar al carrito">+</button>
+              </div>
+            </div>
+            ${extrasHtml}
+          </article>
+        `;
+      }).join('');
+
+      lista.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = Number(card.getAttribute('data-id'));
+          abrirEdicion(id);
+        });
+      });
+
+      lista.querySelectorAll('.btn-star').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          toggleFavorito(Number(btn.getAttribute('data-fav')), e);
+        });
+      });
+
+      lista.querySelectorAll('.btn-add-cart').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          agregarAlCarrito(Number(btn.getAttribute('data-add')), e);
+        });
+      });
+    }
+
+    function abrirModalNuevo() {
+      $('modalTitulo').textContent = 'Nuevo Producto';
+      $('formProducto').reset();
+      $('prodId').value = '';
+      $('btnEliminar').style.display = 'none';
+      $('nuevaCategoriaWrap').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+
+    function toggleNuevaCategoria() {
+      const wrap = $('nuevaCategoriaWrap');
+      const input = $('inputNuevaCategoria');
+      const abierto = wrap.style.display === 'flex';
+
+      if (abierto) {
+        wrap.style.display = 'none';
+        input.value = '';
+      } else {
+        wrap.style.display = 'flex';
+        input.focus();
+      }
+    }
+
+    function confirmarNuevaCategoria() {
+      const input = $('inputNuevaCategoria');
+      const nombre = input.value.trim();
+      if (!nombre) {
+        mostrarToast('Escribe un nombre para la categoría');
+        return;
+      }
+
+      const select = $('prodCategoria');
+      const existe = Array.from(select.options).find(
+        (opt) => normalizar(opt.value) === normalizar(nombre)
+      );
+
+      if (existe) {
+        select.value = existe.value;
+        mostrarToast(`Ya existe "${existe.value}"`);
+      } else {
+        const opt = document.createElement('option');
+        opt.value = nombre;
+        opt.textContent = nombre;
+        select.appendChild(opt);
+        select.value = nombre;
+        mostrarToast(`Categoría "${nombre}" seleccionada`);
+      }
+
+      input.value = '';
+      $('nuevaCategoriaWrap').style.display = 'none';
+    }
+
+    function abrirEdicion(id) {
+      const p = productosAgrupados.find((x) => Number(x.producto_id) === Number(id));
+      if (!p) return;
+      const unitaria = p.presentaciones.find((x) => x.cantidad_equivalente === 1) || p.presentaciones[0];
+      const mayor = p.presentaciones.find((x) => x !== unitaria) || null;
+
+      $('modalTitulo').textContent = 'Editar Producto';
+      $('prodId').value = p.producto_id;
+      $('prodNombre').value = p.producto;
+      $('prodMarca').value = (p.marca && normalizar(p.marca) !== 'sin marca') ? p.marca : '';
+      $('prodCategoria').value = p.categoria;
+      $('prodPrecioUnidad').value = unitaria ? Number(unitaria.precio).toFixed(2) : '';
+      $('prodPrecioMayor').value = mayor ? Number(mayor.precio).toFixed(2) : '';
+      $('prodDetalleMayor').value = mayor ? mayor.unidad_medida : '';
+      $('prodCantidadMayor').value = mayor ? mayor.cantidad_equivalente : '';
+      $('prodNota').value = p.nota || '';
+      $('btnEliminar').style.display = 'block';
+      $('nuevaCategoriaWrap').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+
+    function aplicarDatos(filas) {
+      productosAgrupados = agruparProductos(filas);
+      actualizarFecha(filas);
+      renderizarCategorias();
+      renderizarProductos();
+    }
+
+    async function cargarPrecios() {
+      try {
+        const cache = localStorage.getItem(CACHE_KEY);
+        if (cache) {
+          const filasCache = JSON.parse(cache);
+          if (Array.isArray(filasCache) && filasCache.length) {
+            aplicarDatos(filasCache);
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo caché:', e);
+      }
+
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Formato inesperado');
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        aplicarDatos(data);
+      } catch (err) {
+        console.error('Error cargando /api/precios:', err);
+        if (!productosAgrupados.length) {
+          $('lista-productos').innerHTML =
+            '<div class="estado">No se pudo cargar la lista de precios. Revisa tu conexión.</div>';
+          $('contador').textContent = '0 productos';
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('buscador').addEventListener('input', renderizarProductos);
+      $('btnNuevo').addEventListener('click', abrirModalNuevo);
+      $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
+      $('btnNuevaCategoria').addEventListener('click', toggleNuevaCategoria);
+      $('btnAgregarCatOk').addEventListener('click', confirmarNuevaCategoria);
+      $('inputNuevaCategoria').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmarNuevaCategoria();
+        }
+      });
+
+      $('modalProducto').addEventListener('click', (e) => {
+        if (e.target === $('modalProducto')) {
+          $('modalProducto').classList.remove('open');
+        }
+      });
+
+      $('cartBar').addEventListener('click', () => {
+        renderizarModalCarrito();
+        $('modalCarrito').classList.add('open');
+      });
+
+      $('btnCerrarCarrito').addEventListener('click', () => $('modalCarrito').classList.remove('open'));
+      $('modalCarrito').addEventListener('click', (e) => {
+        if (e.target === $('modalCarrito')) $('modalCarrito').classList.remove('open');
+      });
+
+      $('btnVaciarCarrito').addEventListener('click', () => {
+        carrito.clear();
+        $('inputPagaCon').value = '';
+        actualizarBarraCarrito();
+        $('modalCarrito').classList.remove('open');
+      });
+
+      $('inputPagaCon').addEventListener('input', calcularVuelto);
+      document.querySelectorAll('.billete-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('inputPagaCon').value = btn.getAttribute('data-val');
+          calcularVuelto();
+        });
+      });
+
+      $('formProducto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('btnGuardar');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        const id = $('prodId').value ? Number($('prodId').value) : null;
+        const payload = {
+          id,
+          nombre: $('prodNombre').value.trim(),
+          marca: $('prodMarca').value.trim() || 'Sin marca',
+          categoria: $('prodCategoria').value,
+          nota: $('prodNota').value.trim() || null,
+          precio_unidad: Number($('prodPrecioUnidad').value),
+          precio_mayor: $('prodPrecioMayor').value ? Number($('prodPrecioMayor').value) : null,
+          detalle_mayor: $('prodDetalleMayor').value.trim() || 'Por mayor',
+          cantidad_mayor: $('prodCantidadMayor').value ? Number($('prodCantidadMayor').value) : null
+        };
+
+        try {
+          const res = await fetch(API_URL, {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const msg = errData.error || `HTTP ${res.status}`;
+            if (msg.includes('producto_nombre_key')) {
+              mostrarToast('Ese producto ya existe en la BD');
+            } else {
+              mostrarToast(msg);
+            }
+            return;
+          }
+
+          $('modalProducto').classList.remove('open');
+          mostrarToast(id ? 'Producto actualizado' : 'Producto agregado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al guardar:', err);
+          mostrarToast('Error al guardar en Neon');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Guardar';
+        }
+      });
+
+      $('btnEliminar').addEventListener('click', async () => {
+        const id = $('prodId').value;
+        if (!id || !confirm('¿Eliminar este producto?')) return;
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          $('modalProducto').classList.remove('open');
+          mostrarToast('Producto eliminado');
+          await cargarPrecios();
+        } catch (err) {
+          console.error('Error al eliminar:', err);
+          mostrarToast('No se pudo eliminar');
+        }
+      });
+
+      cargarPrecios();
+    });
+  </script>
+</body>
+</html>
+Cuando hagas Commit changes en GitHub (main), espera a que Cloudflare Pages termine de desplegar y recarga [https://preciosbodega.pages.dev](https://preciosbodega.pages.dev) con Ctrl + F5.
+
+dame en imagen
+
+Full-bleed, edge-to-edge flat 2D mobile UI design screenshot of the improved modern mobile web app for a Peruvian bodega price list called 'Lista de Precios', filling 100% of the canvas from top to bottom with zero external background, border, mockup frame, device bezel, or perspective tilt.
+
+Top Area:
+- Integrated mobile status bar at the very top edge on royal blue: 12:30, Wi-Fi, cell signal, battery icon.
+- Vibrant royal blue header (#0b4fd6) extending edge-to-edge:
+  * Title 'Lista de Precios' in bold white typography with a tiny grocery store/bodega icon.
+  * White rounded search bar with a gray search icon and placeholder text 'Buscar producto o marca (ej. Pilsen, Gloria)...' spanning nearly the full width.
+
+Categories Section:
+- Sub-header title 'Categorías' in dark slate gray.
+- Horizontally scrollable row of rounded pill chips cleanly positioned over light gray background (#f1f5f9):
+  * 'Todos (38)' in vibrant royal blue (#0b4fd6) with white text (active state).
+  * 'Bebidas (15)' with white background, subtle border, dark text.
+  * 'Abarrotes (8)' with white background, subtle border, dark text.
+  * 'Lácteos (2)' with white background, subtle border, dark text.
+  * 'Limpieza (6)' with white background, subtle border, dark text.
+  * 'Otros (7)' with white background, subtle border, dark text.
+
+Main Content Feed (on clean light gray background #f1f5f9):
+- Subtitle: '38 productos encontrados' in muted text.
+- Product cards (crisp white rounded cards, drop shadow, high contrast):
+  * Card 1:
+    - Product: Star favorite icon (filled gold ★) followed by 'Cerveza Pilsen 630ml' (bold dark text)
+    - Badges row: blue badge 'Bebidas', gray badge 'Backus' (Marca), light amber badge 'Traer envase' (Nota).
+    - Price area: 'S/ 7.00' in large bold royal blue (#0b4fd6), label 'Unidad'.
+    - Wholesale green badge: 'Caja x12 (S/ 6.50 c/u) • Ahorras S/ 6.00'.
+    - Plus button '+' on bottom right in light blue box.
+  * Card 2:
+    - Product: Star favorite icon (filled gold ★) followed by 'Leche Gloria Azul 400g' (bold dark text)
+    - Badges row: blue badge 'Lácteos', gray badge 'Gloria' (Marca).
+    - Price area: 'S/ 4.50' in large bold royal blue (#0b4fd6), label 'Unidad'.
+    - Yellow warning badge: 'Más caro c/u'.
+    - Wholesale sub-row: 'Six pack (S/ 4.20 c/u) • S/ 25.20'.
+    - Plus button '+' on bottom right.
+  * Card 3:
+    - Product: Star icon (hollow ☆) followed by 'Sal Marina Lobos 1kg'
+    - Badges row: blue badge 'Abarrotes', gray badge 'Lobos' (Marca).
+    - Price area: 'S/ 1.50' in bold royal blue, label 'Unidad'.
+    - Wholesale text: 'Fardo x20 S/ 1.30 c/u'.
+    - Plus button '+' on bottom right.
+  * Card 4:
+    - Product: Star icon (hollow ☆) followed by 'Arroz Costeño Extra 1kg'
+    - Badges row: blue badge 'Abarrotes', gray badge 'Costeño' (Marca).
+    - Price area: 'S/ 4.80' in bold royal blue, label 'Unidad'.
+    - Wholesale text: 'Fardo x10 S/ 4.50 c/u'.
+    - Plus button '+' on bottom right.
+  * Card 5:
+    - Product: Star icon (hollow ☆) followed by 'Aceite Primor Premium 1L'
+    - Badges row: blue badge 'Abarrotes', gray badge 'Primor' (Marca).
+    - Price area: 'S/ 9.50' in bold royal blue, label 'Unidad'.
+    - Wholesale text: 'Caja x12 S/ 9.00 c/u'.
+    - Plus button '+' on bottom right.
+
+Floating Action Button:
+- Floating emerald green pill button (#10b981) reading '+ Nuevo producto' with a small '+' icon hovering above the bottom bar on the right.
+
+Sticky Bottom Bar (Dark Navy #0f172a):
+- Full-width bar anchored at the bottom edge:
+  - Left: '🛒 Carrito: 2 items • Total S/ 11.50' in clean white text.
+  - Right: 'Ver / Vuelto →' in light blue text.
+
+Design parameters:
+- Exact Spanish text.
+- Full screen smartphone UI screenshot, 100% full frame edge-to-edge, zero device framing, zero margins outside the UI.
+- Clean light gray background (#f1f5f9), royal blue header (#0b4fd6). Modern typography, high contrast, easy to read., AI generated, generada por IA
+agrega la marca y por defecto diga sin marca
+
+, generada por IA
+hazlo en html
+
+Aquí tienes el index.html actualizado para que el campo Marca muestre Sin marca por defecto tanto al crear un producto nuevo como al editar uno que no tenga marca asignada (y así coincida exactamente con la última imagen que generamos).
+
+Solo tienes que reemplazar estos 3 bloques pequeños en tu index.html, o si prefieres reemplazarlo todo, ya sabes que estos son los únicos cambios:
+
+1. En el HTML del modal (#prodMarca)
+Deja el value="Sin marca" por defecto en el input:
+
+HTML
+        <div class="field">
+          <label for="prodMarca">Marca</label>
+          <input type="text" id="prodMarca" value="Sin marca" placeholder="Ej. Lobos, Costeño, Sin marca" />
+        </div>
+2. En abrirModalNuevo() (JavaScript)
+Después de $('formProducto').reset();, asegura que prodMarca vuelva a quedar en Sin marca:
+
+JavaScript
+    function abrirModalNuevo() {
+      $('modalTitulo').textContent = 'Nuevo Producto';
+      $('formProducto').reset();
+      $('prodId').value = '';
+      $('prodMarca').value = 'Sin marca';
+      $('btnEliminar').style.display = 'none';
+      $('nuevaCategoriaWrap').style.display = 'none';
+      $('modalProducto').classList.add('open');
+    }
+3. En abrirEdicion(id) (JavaScript)
+Para que cuando edites un producto sin marca (como Sal Marina) aparezca escrito Sin marca en lugar de vacío:
+
+JavaScript
+      $('prodMarca').value = p.marca ? p.marca : 'Sin marca';
+(En el submit del formulario ya tienes marca: $('prodMarca').value.trim() || 'Sin marca', así que aunque alguien lo borre y guarde vacío, en Neon siempre se guardará como Sin marca).
+
+dame el archivo index completo
+
+Tu archivo index.html completo está listo:
+
+Ícono de HTML
+index
+ HTML 
+Incluye todo lo que pediste:
+
+El selector CSS corregido (* {).
+
+El campo Marca con Sin marca por defecto al crear y editar productos.
+
+El campo Nota (opcional).
+
+El botón + para agregar nuevas categorías dentro del mismo modal.
+
+Favoritos (☆), carrito rápido (+) y calculadora de vuelto.
+
+Aviso claro si intentas registrar un producto duplicado (producto_nombre_key).
+
+Solo descárgalo, súbelo a tu rama main en vilchezr98/precios-bodega, espera el deploy en Cloudflare Pages y recarga [https://preciosbodega.pages.dev](https://preciosbodega.pages.dev) con Ctrl + F5.
+
+en imagen damelo
+
+, generada por IA
+https://preciosbodega.pages.dev/ quiero que esto lo agrupes en pequeños bloques las categorias pero primero generame en imagen
+
+, generada por IA
+asi como este
+
+, generada por IA
+generame en index
+
+Your HTML file is ready
+
+Ícono de HTML
+index-v2
+ HTML 
+Aquí tienes index-v2.html con las categorías agrupadas en bloques visuales estilo catálogo (con colores pastel, el precio mínimo "Desde S/ ...", ícono de cada categoría y ejemplos de los productos incluidos), manteniendo todas tus funciones anteriores:
+
+Bloques de categorías dinámicos: se generan solos con lo que venga de Neon (Todos, Abarrotes, Bebidas, Lácteos, Limpieza, Golosinas, Repuestos, Otros y cualquier categoría nueva que agregues).
+
+Al tocar un bloque, se resalta en azul y filtra la lista de productos debajo.
+
+Modal de Nuevo / Editar Producto: incluye Marca (con Sin marca por defecto), Categoría (con el botón + para crear una nueva categoría ahí mismo), Precios por unidad y por mayor, y Nota.
+
+Favoritos (☆), carrito rápido (+) y calculadora de vuelto funcionando al 100%.
+
+Solo descárgalo, súbelo como index.html a tu rama main en vilchezr98/precios-bodega, espera el deploy en Cloudflare Pages y recarga [https://preciosbodega.pages.dev](https://preciosbodega.pages.dev) con Ctrl + F5.
+
+console.error('Error al guardar:', err); mostrarToast('Error al guardar en Neon'); } finally { btn.disabled = false; btn.textContent = 'Guardar'; } }); $('btnEliminar').addEventListener('click', async () => { const id = $('prodId').value; if (!id || !confirm('¿Eliminar este producto?')) return; try { const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!res.ok) throw new Error(`HTTP ${res.status}`); $('modalProducto').classList.remove('open'); mostrarToast('Producto eliminado'); await cargarPrecios(); } catch (err) { console.error('Error al eliminar:', err); mostrarToast('No se pudo eliminar'); } }); cargarPrecios(); });
+
+Ese fragmento está bien escrito y corresponde al cierre del <script> de tu index.html. Si te está saliendo el aviso Error al guardar en Neon, el problema está en lo que responde tu backend (/api/precios) o en un error antes del catch, no en esas líneas.
+
+Para ver el error exacto que te está devolviendo el servidor:
+
+En formProducto, cambia mostrarToast('Error al guardar en Neon'); por:
+
+JavaScript
+mostrarToast(err.message || 'Error al guardar en Neon');
+O mejor aún, abre tu página en el navegador, presiona F12, ve a la pestaña Network (Red), intenta guardar de nuevo y revisa la petición precios en rojo (Response).
+
+Pega aquí el mensaje que te salga en Response (o en Console) y lo corregimos directo.
+
+Actualiza index
+
+Your HTML file is ready
+
+Ícono de HTML
+index-v3
+ HTML 
+Aquí tienes index-v3.html ya actualizado con el cambio de error detallado en el cierre del <script>, junto con todo lo que veníamos armando:
+
+Mensajes de error reales al guardar o borrar: ahora usa err.message || 'Error al guardar en Neon' y err.message || 'No se pudo eliminar' para mostrarte el motivo exacto si falla alguna petición a /api/precios.
+
+Bloques de categorías estilo catálogo: colores pastel, ícono por categoría, precio mínimo (Desde S/ ...) y ejemplos de productos incluidos.
+
+Campo Marca (Sin marca por defecto) y Nota opcional tanto al crear como al editar productos.
+
+Botón + para agregar nueva categoría dentro del mismo modal.
+
+Favoritos (☆), carrito rápido (+) y calculadora de vuelto funcionando en el navegador.
+
+Solo descárgalo, súbelo como index.html a tu repositorio vilchezr98/precios-bodega (rama main), espera el deploy en Cloudflare Pages y recarga [https://preciosbodega.pages.dev](https://preciosbodega.pages.dev) con Ctrl + F5.
+
+https://preciosbodega.pages.dev/ como puedo mejorar esto
+
+Con tu versión actual (index-v3.html) ya tienes resuelto el núcleo: bloques de categorías dinámicos, búsqueda sin tildes, favoritos, carrito con vuelto y creación/edición con marcas y notas. Los siguientes pasos de mayor impacto para llevar preciosbodega.pages.dev al siguiente nivel son:
+
+1. En el día a día (usabilidad para atender rápido)
+Modo solo lectura vs. modo edición (PIN): Como ya estás usando el botón flotante + Nuevo producto y al tocar una tarjeta se abre el modal de edición, es fácil que alguien modifique un precio por accidente al hacer scroll rápido en el celular. Puedes agregar un candado en el header (con un PIN simple) para bloquear la edición cuando solo se está consultando.
+
+Botón para agregar por mayor al carrito: Actualmente el botón + de la tarjeta solo suma el precio unitario. Si un cliente pide una caja o un six-pack, obliga a calcular aparte. Agregar un botón rápido dentro de cada fila de presentaciones (+1 Caja) hace el carrito mucho más real.
+
+Ordenar por "Más vendidos" o "Recientes": Ahora ordenas favoritos primero y luego alfabético. Agregar un selector rápido (o mantener el contador de cuántas veces se agrega al carrito en localStorage) te pondrá arriba lo que más rota en tu bodega.
+
+Compartir lista o resumen por WhatsApp: Un botón dentro del modal del carrito que copie el detalle (o abra wa.me) con el total y el vuelto, útil si te hacen pedidos por mensaje.
+
+2. Visual y catálogo
+Botón de "Limpiar búsqueda" (×) y atajo de scroll: Cuando estás abajo en la lista filtrando una categoría, volver arriba a los bloques obliga a scrollear mucho. Un botón flotante discreto para subir o mantener los bloques colapsables ayuda bastante cuando crezca tu catálogo.
+
+Imágenes reales o miniaturas en lugar de solo emojis: En tus bloques estilo catálogo (Abarrotes, Bebidas, Lácteos), reemplazar el emoji por una foto limpia de producto (alojada en Cloudflare Pages en una carpeta /img/ para que no dependa de enlaces externos) lo acercará aún más al diseño de catálogo visual que buscabas.
+
+Resumen de "Productos con ahorro": Una pill o filtro rápido que muestre únicamente los productos que tienen presentación por mayor con mejor precio unitario.
+
+3. Técnico y confiabilidad
+Convertirla en PWA real (instalable y 100% offline): Ya tienes el meta name="theme-color" y caché en localStorage. Si agregas un manifest.json y un Service Worker básico, podrás instalarla como app en la pantalla de inicio del celular (sin barra del navegador) y abrirla incluso si se va el internet en el local.
+
+Indicador de última sincronización: Mostrar un texto discreto en la barra superior o en el meta-bar (ej. "Actualizado hace 2 min" o "Modo offline (caché)") para saber con certeza si estás viendo los precios frescos de Neon o una copia guardada cuando falla la red.
+
+Proteger la API (/api/precios): Si tu endpoint no pide autenticación, cualquiera que sepa la ruta podría hacer un POST, PUT o DELETE. Validar un token o clave sencilla en los headers (que solo envía tu app cuando desbloqueas el modo edición) evita cambios no deseados.
+
+Si quieres implementar alguna de estas ahora, dime cuál te interesa más (por ejemplo, hacerla PWA instalable, agregar el candado con PIN para edición o sumar presentaciones por mayor al carrito) y te actualizo el código listo para subir.
+
+pero te das cuenta que hay varios prouctos en el scroll yo quiero que se aaptten a cada caja(caja es categoria en la pagina )
+
+Your HTML file is ready
+
+Ícono de HTML
+index-v4
+ HTML 
+En index-v4.html cambié la navegación a dos vistas separadas para que no tengas una lista larga de productos haciendo scroll debajo de las cajas:
+
+Pantalla principal (solo cajas): ves únicamente las categorías (Abarrotes, Bebidas, Lácteos, Limpieza, Golosinas, Repuestos, Otros, etc.) en cuadrícula, sin productos sueltos abajo.
+
+Al tocar una caja: se ocultan las demás categorías y entras únicamente a los productos de esa caja, con un botón ← Categorías arriba para volver.
+
+Si usas el buscador: busca en todos los productos al instante y te muestra los resultados; al borrar la búsqueda vuelves a las cajas.
+
++ Nuevo producto: si estás dentro de una caja (por ejemplo, Bebidas), al abrir el modal ya viene seleccionada esa categoría.
+
+Súbelo como index.html a tu repositorio vilchezr98/precios-bodega (rama main) y recarga con Ctrl + F5 en Cloudflare Pages.
+
+dame en imagen
+
+, generada por IA
+https://preciosbodega.pages.dev/ estan bien las mejoras o estan mal, lo digo por lo que mucho click se esta haciendo
+
+Tienes razón en notarlo: para el uso real de una bodega (atender rápido al cliente), sí se están haciendo más clics de la cuenta.
+
+En index-v4.html (el de las dos vistas separadas) ocurre este problema:
+
+Si el cliente te pide 3 cosas de distintas categorías (ej. una gaseosa, un arroz y un detergente), tienes que hacer: clic en Bebidas → clic en + → clic en ← Categorías → clic en Abarrotes → clic en + → clic en ← Categorías → clic en Limpieza → clic en +. Son 8 clics para algo que antes hacías en 3.
+
+En cambio, el diseño visual de las cajas (index-v4.html) se ve muy ordenado cuando el catálogo es grande, pero frena la atención si no tienes una forma de saltar rápido.
+
+¿Qué es lo mejor para tu caso?
+Depende de cuántos productos tengas hoy:
+
+Si tienes menos de ~60 productos: El enfoque de una sola pantalla (index-v3.html, donde tocas una caja y filtra abajo al instante, o ves todo de golpe) es más rápido para atender. Ganas velocidad a cambio de un poco más de scroll.
+
+Si ya tienes muchos productos y el scroll te molesta: Mantén las dos vistas (index-v4.html), pero elimina el botón ← Categorías como único camino agregando una barra horizontal de chips/botones pequeños arriba ([Todos] [Bebidas] [Abarrotes] [Lácteos]...) cuando estás dentro de una categoría. Así pasas de Bebidas a Abarrotes en 1 solo clic sin tener que volver atrás.
+
+El punto medio ideal (rápido y sin scroll infinito)
+Inicio: Solo las cajas visuales (como te gustó, limpio y sin scroll largo) + el buscador arriba.
+
+Al entrar a una caja: Arriba te aparecen pills chiquitas en fila (← Cajas | Bebidas | Abarrotes | Lácteos | Limpieza...) para saltar entre categorías con 1 toque.
+
+Favoritos siempre visibles: En la pantalla inicial de cajas, poner justo debajo una mini-sección de "Más pedidos / Favoritos" (los productos con estrella ★) para que lo que vendes todo el día esté a 1 solo clic desde que abres la página.
+
+Si te parece bien ese punto medio (cajas limpias al inicio + salto rápido entre categorías en 1 clic + favoritos arriba), te actualizo el index.html con eso.
+
+que version esta mejor
+
+La index-v3.html es mejor para atender rápido en la bodega.
+
+Aquí la comparación directa:
+
+Criterio	index-v3.html (Una sola vista)	index-v4.html (Dos vistas separadas)
+Velocidad al atender	Más rápida: todo está a 1 clic.	Más lenta: obliga a entrar y salir de cada categoría.
+Pedir 3 cosas distintas	3 clics (o menos si están en pantalla).	~8 clics por tener que volver a Categorías.
+Orden visual	Medio (hay scroll si hay muchos productos).	Más limpio: solo ves las cajas al inicio.
+Uso ideal	Catálogos pequeños/medianos (menos de ~60 productos).	Catálogos grandes (+80–100 productos).
+Recomendación: quédate con index-v3.html porque en el mostrador importa más cobrar rápido que ocultar el scroll, y además ya tiene las mejoras de error detallado (err.message) y las cajas pastel arriba. Si más adelante tu catálogo crece demasiado, pasamos al punto medio que te comenté (cajas al inicio + barra de chips arriba para saltar entre categorías en 1 clic + favoritos siempre visibles).
+
+https://preciosbodega.pages.dev/
+
+
+
+QUE PUEDO MEJORAR, EL BUSCADOR OCUPA RTODA LA PANTALLA DAME LA MEJORA EN IMAGEN
+
+, generada por IA
+DAME EN INDEX
+
+Aquí tienes tu index.html actualizado con el diseño de la imagen:
+
+Ícono de HTML
+index
+ HTML 
+Header y buscador compacto en una sola fila: el título Lista de Precios y el buscador ahora comparten la misma barra superior, con botón × para limpiar la búsqueda en un toque.
+
+Cajas de categorías compactas: se mantienen en una sola vista (index-v3.html) para no frenar la atención con clics extra, pero ocupan menos altura para que veas productos sin tanto scroll.
+
+Tarjetas más limpias: precio y botón + bien alineados, favoritos con estrella (★), marcas (Sin marca oculta), notas y cálculo de ahorro por mayor.
+
+Funciones completas: modal de crear/editar con botón + para nuevas categorías, carrito con calculadora de vuelto y mensajes de error reales (err.message) si falla /api/precios.
+
+Solo súbelo como index.html a la rama main de tu repositorio en Cloudflare Pages y recarga preciosbodega.pages.dev con Ctrl + F5.
+
+
+
+
+
+
+
+Gemini es una IA y puede cometer errores.
+
+Analizando
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lista de Precios</title>
+  <meta name="theme-color" content="#0b4fd6" />
+  <style>
+    :root {
+      --primary: #0b4fd6;
+      --primary-dark: #083aa3;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --star: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 130px;
+    }
+
+    /* Header compacto en una sola línea */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-row {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-row h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      font-size: 0.9rem;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 9px 32px 9px 32px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      background: #cbd5e1;
+      color: #334155;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    /* Sección de Cajas (Categorías) compactas */
+    .bloques-wrap {
+      max-width: 1100px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 1px;
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .bloques-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .bloques-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .bloque-card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: left;
+    }
+
+    .bloque-card:active {
+      transform: scale(0.97);
+    }
+
+    .bloque-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(11, 79, 214, 0.18);
+    }
+
+    .bloque-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bloque-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .bloque-nombre {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bloque-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .bloque-pill {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Variantes de color pastel */
+    .bloque-todos { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+    .bloque-todos .bloque-pill { background: var(--primary); }
+
+    .bloque-abarrotes { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+    .bloque-abarrotes .bloque-pill { background: #16a34a; }
+
+    .bloque-bebidas { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); }
+    .bloque-bebidas .bloque-pill { background: #0284c7; }
+
+    .bloque-lacteos { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); }
+    .bloque-lacteos .bloque-pill { background: #ca8a04; }
+
+    .bloque-limpieza { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
+    .bloque-limpieza .bloque-pill { background: #0d9488; }
+
+    .bloque-golosinas { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
+    .bloque-golosinas .bloque-pill { background: #dc2626; }
+
+    .bloque-repuestos { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
+    .bloque-repuestos .bloque-pill { background: #ea580c; }
+
+    .bloque-otros { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); }
+    .bloque-otros .bloque-pill { background: #7e22ce; }
+
+    .meta-bar {
+      max-width: 1100px;
+      margin: 16px auto 8px;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .meta-bar-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .card:active {
+      transform: scale(0.99);
+    }
+
+    .card-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prod-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .prod-nombre-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .btn-star {
+      background: none;
+      border: none;
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      line-height: 1;
+      padding: 1px;
+      flex-shrink: 0;
+    }
+
+    .btn-star.fav {
+      color: var(--star);
+    }
+
+    .prod-nombre {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-cat {
+      background: #e0ecff;
+      color: var(--primary-dark);
+    }
+
+    .badge-marca {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge-nota {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .prod-price-inline {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .precio-valor {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .precio-unidad-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .btn-add-cart {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-add-cart:active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .presentaciones {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pres-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .pres-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pres-precio {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pres-cu {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .badge-ahorro {
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .badge-alerta {
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .estado {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Botón flotante + Nuevo producto */
+    .fab-nuevo {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 40;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, bottom 0.2s ease, background 0.15s ease;
+    }
+
+    body.con-carrito .fab-nuevo {
+      bottom: 66px;
+    }
+
+    .fab-nuevo:hover {
+      background: var(--accent-dark);
+    }
+
+    .fab-nuevo:active {
+      transform: scale(0.96);
+    }
+
+    /* Barra inferior de Carrito */
+    .cart-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: #0f172a;
+      color: #fff;
+      padding: 13px 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .cart-bar.open {
+      display: flex;
+    }
+
+    .cart-bar-left {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .cart-bar-right {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Estilos carrito */
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      gap: 8px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    .cart-item-qty {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vuelto-box {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .billetes-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .billete-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .vuelto-resultado {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-top: 6px;
+    }
+
+    .vuelto-resultado.falta {
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      z-index: 100;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-row">
+      <h1>🏪 Lista de Precios</h1>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="buscador"
+          class="search-box"
+          placeholder="Buscar producto, marca..."
+          autocomplete="off"
+        />
+        <button type="button" id="btnLimpiarBusqueda" class="search-clear" aria-label="Limpiar búsqueda">×</button>
+      </div>
+    </div>
+  </header>
+
   <section class="bloques-wrap">
-    <div class="section-title">Categorías (Bloques)</div>
-    <div class="section-sub">Toca un bloque para filtrar tus productos</div>
+    <div class="section-title">Categorías (Cajas)</div>
+    <div class="section-sub">Toca una caja para filtrar tus productos</div>
     <div id="categorias-container" class="bloques-grid"></div>
   </section>
 
@@ -871,14 +4640,9 @@
 
       if (!precios.length) return 'Sin precio';
       const min = Math.min(...precios);
+      const max = Math.max(...precios);
+      if (min === max) return `S/ ${min.toFixed(2)}`;
       return `Desde S/ ${min.toFixed(2)}`;
-    }
-
-    function obtenerEjemplos(listaProds) {
-      const nombres = listaProds.slice(0, 2).map((p) => p.producto);
-      const total = listaProds.length;
-      if (!nombres.length) return '0 prod.';
-      return `${nombres.join(', ')} • ${total} prod.`;
     }
 
     function toggleFavorito(id, event) {
@@ -1056,11 +4820,8 @@
 
         const estilo = obtenerEstiloCategoria(cat);
         const pillText = cat === 'Todos'
-          ? `${prodsCat.length} prod.`
+          ? `Ver todo`
           : obtenerResumenRango(prodsCat);
-        const descText = cat === 'Todos'
-          ? 'Ver todo el catálogo'
-          : obtenerEjemplos(prodsCat);
 
         return `
           <button
@@ -1068,13 +4829,13 @@
             class="bloque-card ${estilo.cls} ${cat === categoriaActiva ? 'active' : ''}"
             data-cat="${escapeHtml(cat)}"
           >
-            <div class="bloque-top">
-              <span class="bloque-pill">${escapeHtml(pillText)}</span>
+            <div class="bloque-head">
               <span class="bloque-icon" aria-hidden="true">${estilo.icon}</span>
+              <span class="bloque-nombre">${escapeHtml(cat)}</span>
             </div>
-            <div>
-              <div class="bloque-nombre">${escapeHtml(cat)}</div>
-              <div class="bloque-desc">${escapeHtml(descText)}</div>
+            <div class="bloque-meta">
+              <span class="bloque-pill">${escapeHtml(pillText)}</span>
+              <span>• ${prodsCat.length} prod.</span>
             </div>
           </button>
         `;
@@ -1105,7 +4866,10 @@
       const lista = $('lista-productos');
       const contador = $('contador');
       const titulo = $('titulo-seccion');
-      const query = normalizar($('buscador').value);
+      const rawQuery = $('buscador').value;
+      const query = normalizar(rawQuery);
+
+      $('btnLimpiarBusqueda').classList.toggle('visible', rawQuery.length > 0);
 
       const filtrados = productosAgrupados.filter((p) => {
         const coincideCat = categoriaActiva === 'Todos' || p.categoria === categoriaActiva;
@@ -1154,9 +4918,8 @@
 
               return `
                 <div class="pres-item">
-                  <span class="pres-left">${escapeHtml(ex.unidad_medida)}</span>
+                  <span>${escapeHtml(ex.unidad_medida)} <span class="pres-cu">(S/ ${ex.precio_por_unidad.toFixed(2)} c/u)</span></span>
                   <div class="pres-right">
-                    <span class="pres-cu">(S/ ${ex.precio_por_unidad.toFixed(2)} c/u)</span>
                     ${etiqueta}
                     <span class="pres-precio">S/ ${ex.precio.toFixed(2)}</span>
                   </div>
@@ -1179,14 +4942,12 @@
                   ${mostrarMarca ? `<span class="badge badge-marca">${escapeHtml(p.marca)}</span>` : ''}
                   ${p.nota ? `<span class="badge badge-nota">${escapeHtml(p.nota)}</span>` : ''}
                 </div>
-              </div>
-              <div class="prod-right">
-                <div class="prod-precio">
-                  <div class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</div>
-                  <div class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</div>
+                <div class="prod-price-inline">
+                  <span class="precio-valor">S/ ${unitaria.precio.toFixed(2)}</span>
+                  <span class="precio-unidad-label">${escapeHtml(unitaria.unidad_medida)}</span>
                 </div>
-                <button type="button" class="btn-add-cart" data-add="${Number(p.producto_id)}" title="Agregar al carrito">+</button>
               </div>
+              <button type="button" class="btn-add-cart" data-add="${Number(p.producto_id)}" title="Agregar al carrito">+</button>
             </div>
             ${extrasHtml}
           </article>
@@ -1218,6 +4979,9 @@
       $('formProducto').reset();
       $('prodId').value = '';
       $('prodMarca').value = 'Sin marca';
+      if (categoriaActiva !== 'Todos') {
+        $('prodCategoria').value = categoriaActiva;
+      }
       $('btnEliminar').style.display = 'none';
       $('nuevaCategoriaWrap').style.display = 'none';
       $('modalProducto').classList.add('open');
@@ -1326,6 +5090,12 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       $('buscador').addEventListener('input', renderizarProductos);
+      $('btnLimpiarBusqueda').addEventListener('click', () => {
+        $('buscador').value = '';
+        renderizarProductos();
+        $('buscador').focus();
+      });
+
       $('btnNuevo').addEventListener('click', abrirModalNuevo);
       $('btnCancelar').addEventListener('click', () => $('modalProducto').classList.remove('open'));
       $('btnNuevaCategoria').addEventListener('click', toggleNuevaCategoria);

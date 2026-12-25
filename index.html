@@ -4,33 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lista de Precios</title>
-  <meta name="theme-color" content="#0b4fd6" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #0b4fd6;
-      --primary-dark: #083aa3;
-      --accent: #10b981;
-      --accent-dark: #059669;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
       --wsp: #16a34a;
       --wsp-dark: #15803d;
       --danger: #dc2626;
-      --bg: #f1f5f9;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --green: #16a34a;
-      --green-bg: #dcfce7;
+      --border-strong: #cbd5e1;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
       --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --star: #f59e0b;
+      --amber-bg: #fffbeb;
+      --star: #d97706;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -42,32 +48,38 @@
       color: var(--text);
       padding-bottom: 130px;
       overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.4;
     }
 
     /* Header compacto responsive */
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 14px;
+      background: #ffffff;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
     }
 
     .header-row {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .header-row h1 {
-      font-size: clamp(0.96rem, 2.5vw, 1.2rem);
-      font-weight: 800;
+      font-size: clamp(0.96rem, 2.5vw, 1.12rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
       white-space: nowrap;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .search-wrap {
@@ -81,21 +93,27 @@
     .search-icon {
       position: absolute;
       left: 11px;
-      font-size: 0.9rem;
-      color: #64748b;
+      color: var(--muted);
       pointer-events: none;
+      display: flex;
+      align-items: center;
     }
 
     .search-box {
       width: 100%;
-      padding: 9px 32px 9px 32px;
-      border-radius: 999px;
-      border: none;
+      padding: 8px 32px 8px 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       font-size: 0.9rem;
       outline: none;
-      background: #fff;
+      background: #f1f5f9;
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box:focus {
+      background: #ffffff;
+      border-color: var(--primary);
     }
 
     .search-clear {
@@ -107,8 +125,8 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      font-size: 0.78rem;
-      font-weight: 800;
+      font-size: 0.8rem;
+      font-weight: 700;
       line-height: 1;
       cursor: pointer;
       display: none;
@@ -127,25 +145,24 @@
       }
       .header-row h1 {
         width: 100%;
-        font-size: 1rem;
       }
       .search-wrap {
         width: 100%;
       }
     }
 
-    /* Sección de Cajas (Categorías) responsive */
+    /* Sección de Categorías responsive */
     .bloques-wrap {
-      max-width: 1200px;
-      margin: 14px auto 0;
+      max-width: 1120px;
+      margin: 16px auto 0;
       padding: 0 14px;
     }
 
     .section-title {
-      font-size: 0.98rem;
-      font-weight: 800;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--text);
-      margin-bottom: 1px;
+      letter-spacing: -0.01em;
     }
 
     .section-sub {
@@ -170,102 +187,97 @@
     @media (min-width: 1024px) {
       .bloques-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
       }
     }
 
     .bloque-card {
       background: var(--card);
-      border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
       text-align: left;
       min-width: 0;
     }
 
-    .bloque-card:active {
-      transform: scale(0.97);
+    .bloque-card:hover {
+      border-color: var(--border-strong);
     }
 
     .bloque-card.active {
+      background: var(--primary);
       border-color: var(--primary);
-      box-shadow: 0 3px 10px rgba(11, 79, 214, 0.18);
+      color: #ffffff;
     }
 
     .bloque-head {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
     }
 
     .bloque-icon {
-      font-size: 1.25rem;
-      line-height: 1;
+      display: inline-flex;
+      color: var(--muted);
       flex-shrink: 0;
     }
 
+    .bloque-card.active .bloque-icon {
+      color: #cbd5e1;
+    }
+
     .bloque-nombre {
-      font-size: 0.92rem;
-      font-weight: 800;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .bloque-card.active .bloque-nombre {
+      color: #ffffff;
+    }
+
     .bloque-meta {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       font-size: 0.72rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
+    }
+
+    .bloque-card.active .bloque-meta {
+      color: #cbd5e1;
     }
 
     .bloque-pill {
       font-size: 0.69rem;
-      font-weight: 800;
+      font-weight: 600;
       padding: 2px 7px;
-      border-radius: 999px;
-      color: #fff;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .bloque-todos { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
-    .bloque-todos .bloque-pill { background: var(--primary); }
-
-    .bloque-abarrotes { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
-    .bloque-abarrotes .bloque-pill { background: #16a34a; }
-
-    .bloque-bebidas { background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%); }
-    .bloque-bebidas .bloque-pill { background: #0284c7; }
-
-    .bloque-lacteos { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); }
-    .bloque-lacteos .bloque-pill { background: #ca8a04; }
-
-    .bloque-limpieza { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); }
-    .bloque-limpieza .bloque-pill { background: #0d9488; }
-
-    .bloque-golosinas { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
-    .bloque-golosinas .bloque-pill { background: #dc2626; }
-
-    .bloque-repuestos { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); }
-    .bloque-repuestos .bloque-pill { background: #ea580c; }
-
-    .bloque-otros { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); }
-    .bloque-otros .bloque-pill { background: #7e22ce; }
+    .bloque-card.active .bloque-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
 
     .meta-bar {
-      max-width: 1200px;
-      margin: 16px auto 8px;
+      max-width: 1120px;
+      margin: 18px auto 8px;
       padding: 0 14px;
       display: flex;
       justify-content: space-between;
@@ -275,13 +287,14 @@
     }
 
     .meta-bar-title {
-      font-size: 0.96rem;
-      font-weight: 800;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
 
     main {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 14px;
       display: grid;
@@ -292,25 +305,24 @@
     @media (min-width: 720px) {
       main {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
       }
     }
 
     @media (min-width: 1080px) {
       main {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+        gap: 12px;
       }
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border-radius: 10px;
+      padding: 13px 14px;
       cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -318,11 +330,8 @@
     }
 
     .card:hover {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    }
-
-    .card:active {
-      transform: scale(0.99);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .card-main {
@@ -347,11 +356,11 @@
     .btn-star {
       background: none;
       border: none;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       color: #cbd5e1;
       cursor: pointer;
-      line-height: 1.1;
-      padding: 1px;
+      line-height: 1.15;
+      padding: 0;
       flex-shrink: 0;
     }
 
@@ -360,10 +369,11 @@
     }
 
     .prod-nombre {
-      font-size: 0.96rem;
-      font-weight: 700;
+      font-size: 0.94rem;
+      font-weight: 600;
       color: var(--text);
       line-height: 1.25;
+      letter-spacing: -0.01em;
       word-break: break-word;
     }
 
@@ -375,20 +385,21 @@
     }
 
     .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 6px;
       max-width: 100%;
     }
 
     .badge-cat {
-      background: #e0ecff;
-      color: var(--primary-dark);
+      background: #f1f5f9;
+      color: #334155;
     }
 
     .badge-marca {
-      background: #f1f5f9;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       color: #475569;
     }
 
@@ -402,13 +413,14 @@
       align-items: baseline;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 7px;
     }
 
     .precio-valor {
       font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--primary);
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
 
     .precio-unidad-label {
@@ -417,21 +429,23 @@
     }
 
     .btn-add-cart {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: var(--text);
-      border: 1px solid #cbd5e1;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      font-size: 1.3rem;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
+    .btn-add-cart:hover,
     .btn-add-cart:active {
       background: var(--primary);
       color: #fff;
@@ -439,7 +453,7 @@
     }
 
     .presentaciones {
-      margin-top: 8px;
+      margin-top: 9px;
       padding-top: 8px;
       border-top: 1px dashed var(--border);
       display: flex;
@@ -453,7 +467,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #334155;
     }
 
@@ -464,31 +478,33 @@
     }
 
     .pres-precio {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
 
     .pres-cu {
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .badge-ahorro {
       background: var(--green-bg);
       color: var(--green);
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.69rem;
+      font-weight: 600;
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
     .badge-alerta {
       background: var(--amber-bg);
       color: var(--amber);
-      font-size: 0.7rem;
-      font-weight: 700;
+      font-size: 0.69rem;
+      font-weight: 600;
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
     .estado {
@@ -496,7 +512,7 @@
       text-align: center;
       padding: 40px 16px;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .fab-nuevo {
@@ -504,19 +520,19 @@
       right: 16px;
       bottom: 18px;
       z-index: 40;
-      background: var(--accent);
+      background: var(--primary);
       color: #fff;
       border: none;
-      border-radius: 999px;
-      padding: 13px 20px;
-      font-size: 0.94rem;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.15s ease, bottom 0.2s ease, background 0.15s ease;
+      transition: bottom 0.2s ease, background 0.15s ease;
     }
 
     body.con-carrito .fab-nuevo {
@@ -524,11 +540,7 @@
     }
 
     .fab-nuevo:hover {
-      background: var(--accent-dark);
-    }
-
-    .fab-nuevo:active {
-      transform: scale(0.96);
+      background: var(--primary-hover);
     }
 
     .cart-bar {
@@ -537,14 +549,14 @@
       right: 0;
       bottom: 0;
       z-index: 45;
-      background: #0f172a;
+      background: var(--primary);
       color: #fff;
       padding: 13px 16px;
       display: none;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+      border-top: 1px solid #334155;
     }
 
     .cart-bar.open {
@@ -552,20 +564,21 @@
     }
 
     .cart-bar-left {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .cart-bar-right {
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.86rem;
+      font-weight: 600;
       color: #86efac;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
@@ -580,16 +593,18 @@
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 440px;
-      border-radius: 16px;
+      max-width: 430px;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
       max-height: 92vh;
       overflow-y: auto;
     }
 
     .modal h2 {
-      font-size: 1.12rem;
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       margin-bottom: 14px;
     }
 
@@ -599,7 +614,7 @@
 
     .field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 4px;
       color: #334155;
@@ -608,10 +623,16 @@
     .field input,
     .field select {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.95rem;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary);
     }
 
     .row-2 {
@@ -634,11 +655,11 @@
 
     .btn {
       flex: 1;
-      padding: 11px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
       border: none;
-      font-weight: 700;
-      font-size: 0.95rem;
+      font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
     }
 
@@ -648,7 +669,7 @@
     }
 
     .btn-primary:hover {
-      background: var(--primary-dark);
+      background: var(--primary-hover);
     }
 
     .btn-primary:disabled {
@@ -661,35 +682,32 @@
       background: var(--wsp);
       color: #fff;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: none;
-      font-weight: 800;
-      font-size: 0.96rem;
+      font-weight: 600;
+      font-size: 0.94rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 12px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      margin-top: 10px;
     }
 
     .btn-wsp:hover {
       background: var(--wsp-dark);
     }
 
-    .btn-wsp:active {
-      transform: scale(0.98);
-    }
-
     .btn-cancel {
-      background: #e2e8f0;
+      background: #f1f5f9;
       color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .btn-danger {
-      background: #fee2e2;
+      background: var(--danger-bg);
       color: var(--danger);
+      border: 1px solid var(--danger-border);
     }
 
     .cart-list {
@@ -706,15 +724,16 @@
       justify-content: space-between;
       align-items: center;
       background: #f8fafc;
+      border: 1px solid var(--border);
       padding: 8px 10px;
-      border-radius: 10px;
+      border-radius: 8px;
       gap: 8px;
     }
 
     .cart-item-info {
       flex: 1;
       min-width: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .cart-item-qty {
@@ -727,17 +746,18 @@
     .qty-btn {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
       background: #fff;
       font-weight: 700;
       cursor: pointer;
     }
 
     .vuelto-box {
-      background: #f1f5f9;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 10px;
       margin-top: 8px;
     }
 
@@ -752,19 +772,20 @@
       flex: 1;
       min-width: 58px;
       padding: 7px 4px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
       background: #fff;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 0.82rem;
       cursor: pointer;
     }
 
     .vuelto-resultado {
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--green);
       margin-top: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .vuelto-resultado.falta {
@@ -772,27 +793,25 @@
     }
 
     .wsp-box {
-      margin-top: 10px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
     .wsp-box label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #166534;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
       margin-bottom: 4px;
     }
 
     .wsp-box input {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #86efac;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: #fff;
     }
 
@@ -801,12 +820,12 @@
       bottom: 118px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: var(--primary);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
       display: none;
       z-index: 100;
       text-align: center;
@@ -822,9 +841,21 @@
 
   <header>
     <div class="header-row">
-      <h1>🏪 Lista de Precios</h1>
+      <h1>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9l1-5h16l1 5" />
+          <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+          <path d="M9 21V13h6v8" />
+        </svg>
+        Lista de Precios
+      </h1>
       <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">🔍</span>
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
         <input
           type="search"
           id="buscador"
@@ -857,7 +888,7 @@
   </button>
 
   <div class="cart-bar" id="cartBar">
-    <span class="cart-bar-left" id="cartSummary">🛒 Carrito: 0 items • Total S/ 0.00</span>
+    <span class="cart-bar-left" id="cartSummary">Carrito: 0 items • Total S/ 0.00</span>
     <span class="cart-bar-right">Ver / WSP →</span>
   </div>
 
@@ -882,9 +913,9 @@
             <button
               type="button"
               id="btnNuevaCategoria"
-              class="btn"
+              class="btn btn-cancel"
               title="Agregar nueva categoría"
-              style="flex: 0 0 44px; padding: 0; background: #e0ecff; color: #083aa3; font-size: 1.25rem; line-height: 1;"
+              style="flex: 0 0 42px; padding: 0; font-size: 1.2rem; line-height: 1;"
             >+</button>
           </div>
           <div id="nuevaCategoriaWrap" style="display: none; gap: 8px; margin-top: 8px;">
@@ -898,7 +929,7 @@
               type="button"
               id="btnAgregarCatOk"
               class="btn btn-primary"
-              style="flex: 0 0 76px; padding: 0; font-size: 0.9rem;"
+              style="flex: 0 0 74px; padding: 0; font-size: 0.9rem;"
             >Listo</button>
           </div>
         </div>
@@ -940,13 +971,13 @@
     <div class="modal">
       <h2>Carrito rápido y vuelto</h2>
       <div class="cart-list" id="cartList"></div>
-      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700; margin-bottom:8px; font-variant-numeric:tabular-nums;">
         <span>Total a cobrar:</span>
         <span id="cartTotalModal">S/ 0.00</span>
       </div>
       <div class="vuelto-box">
-        <label for="inputPagaCon" style="font-size:0.82rem; font-weight:600; color:#334155;">¿Con cuánto paga el cliente? (S/)</label>
-        <input type="number" id="inputPagaCon" step="0.10" min="0" placeholder="Ej. 20.00" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px; font-size:1rem;" />
+        <label for="inputPagaCon" style="font-size:0.8rem; font-weight:600; color:#334155;">¿Con cuánto paga el cliente? (S/)</label>
+        <input type="number" id="inputPagaCon" step="0.10" min="0" placeholder="Ej. 20.00" style="width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px; font-size:1rem; font-variant-numeric:tabular-nums;" />
         <div class="billetes-row">
           <button type="button" class="billete-btn" data-val="10">S/ 10</button>
           <button type="button" class="billete-btn" data-val="20">S/ 20</button>
@@ -960,7 +991,7 @@
         <label for="inputWspNumero">Tu número de WhatsApp (opcional, se guarda solo)</label>
         <input type="tel" id="inputWspNumero" placeholder="Ej. 987654321 (o déjalo vacío para elegir chat)" />
         <button type="button" class="btn-wsp" id="btnEnviarWsp">
-          📲 Enviar resumen por WhatsApp
+          Enviar resumen por WhatsApp
         </button>
       </div>
 
@@ -1010,16 +1041,13 @@
       return div.innerHTML;
     }
 
+    const SVG_TAG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
+    const SVG_GRID = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>';
+
     function obtenerEstiloCategoria(cat) {
       const n = normalizar(cat);
-      if (n === 'todos') return { cls: 'bloque-todos', icon: '🏪' };
-      if (n.includes('abarrote')) return { cls: 'bloque-abarrotes', icon: '🍚' };
-      if (n.includes('bebida') || n.includes('gaseosa') || n.includes('cerveza')) return { cls: 'bloque-bebidas', icon: '🥤' };
-      if (n.includes('lacteo') || n.includes('leche') || n.includes('queso')) return { cls: 'bloque-lacteos', icon: '🥛' };
-      if (n.includes('limpieza') || n.includes('aseo')) return { cls: 'bloque-limpieza', icon: '🧼' };
-      if (n.includes('golosina') || n.includes('snack') || n.includes('dulce')) return { cls: 'bloque-golosinas', icon: '🍪' };
-      if (n.includes('repuesto') || n.includes('ferreter')) return { cls: 'bloque-repuestos', icon: '🔧' };
-      return { cls: 'bloque-otros', icon: '📦' };
+      if (n === 'todos') return { icon: SVG_GRID };
+      return { icon: SVG_TAG };
     }
 
     function obtenerResumenRango(listaProds) {
@@ -1092,7 +1120,7 @@
       if (count > 0) {
         bar.classList.add('open');
         document.body.classList.add('con-carrito');
-        $('cartSummary').textContent = `🛒 Carrito: ${count} ${count === 1 ? 'item' : 'items'} • Total S/ ${total.toFixed(2)}`;
+        $('cartSummary').textContent = `Carrito: ${count} ${count === 1 ? 'item' : 'items'} • Total S/ ${total.toFixed(2)}`;
       } else {
         bar.classList.remove('open');
         document.body.classList.remove('con-carrito');
@@ -1139,7 +1167,7 @@
       const hora = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
       const lineas = [
-        `🧾 *REGISTRO DE VENTA - ${fecha} ${hora}*`,
+        `*REGISTRO DE VENTA - ${fecha} ${hora}*`,
         ''
       ];
 
@@ -1184,8 +1212,8 @@
       list.innerHTML = [...carrito.values()].map((item) => `
         <div class="cart-item">
           <div class="cart-item-info">
-            <div style="font-weight:700;">${escapeHtml(item.nombre)}</div>
-            <div style="color:#64748b; font-size:0.8rem;">S/ ${item.precio.toFixed(2)} c/u • Subtotal: S/ ${(item.precio * item.qty).toFixed(2)}</div>
+            <div style="font-weight:600;">${escapeHtml(item.nombre)}</div>
+            <div style="color:#64748b; font-size:0.78rem; font-variant-numeric:tabular-nums;">S/ ${item.precio.toFixed(2)} c/u • Subtotal: S/ ${(item.precio * item.qty).toFixed(2)}</div>
           </div>
           <div class="cart-item-qty">
             <button type="button" class="qty-btn" data-id="${item.id}" data-delta="-1">−</button>
@@ -1267,13 +1295,13 @@
 
         const estilo = obtenerEstiloCategoria(cat);
         const pillText = cat === 'Todos'
-          ? `Ver todo`
+          ? 'Ver todo'
           : obtenerResumenRango(prodsCat);
 
         return `
           <button
             type="button"
-            class="bloque-card ${estilo.cls} ${cat === categoriaActiva ? 'active' : ''}"
+            class="bloque-card ${cat === categoriaActiva ? 'active' : ''}"
             data-cat="${escapeHtml(cat)}"
           >
             <div class="bloque-head">
